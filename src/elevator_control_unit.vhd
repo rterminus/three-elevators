@@ -3,8 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.elevator_pkg.all;
 
--- [Integrante 2] Parte de Controle (PC) do elevador individual
--- Regra: PC apenas le status e emite comandos (nao manipula dados diretamente)
+
 entity elevator_control_unit is
     port (
         clk              : in  std_logic;
@@ -37,18 +36,208 @@ entity elevator_control_unit is
     );
 end entity elevator_control_unit;
 
-architecture stub of elevator_control_unit is
+
+architecture rtl of elevator_control_unit is
+    signal s_state      : elevator_state_t;
+    signal s_next_state : elevator_state_t;
+    signal s_op_en      : std_logic;
 begin
-    -- TODO [Integrante 2]: Implementar FSM do elevador
-    cmd_inc_floor    <= '0';
-    cmd_dec_floor    <= '0';
-    cmd_set_dir      <= DIR_IDLE;
-    cmd_load_dir     <= '0';
-    cmd_clear_floor  <= '0';
-    cmd_door_cnt_rst <= '1';
-    cmd_door_cnt_en  <= '0';
-    fsm_state        <= ST_IDLE;
-    service_done     <= '0';
-    serviced_floor   <= 0;
-    serviced_dir     <= DIR_IDLE;
-end architecture stub;
+    -- so manda comando com reset = '0', out_of_service = '0' e start = '1'
+    s_op_en <= '1' when (reset = '0' and out_of_service = '0' and start = '1') else '0';
+
+    -- Registrador de estado
+    p_state_reg : process (clk)
+    begin
+        if rising_edge(clk) then
+            if reset = '1' then
+                s_state <= ST_IDLE;
+            else
+                s_state <= s_next_state;
+            end if;
+        end if;
+    end process p_state_reg;
+
+    -- Proximo estado
+    p_next_state : process (s_state, reset, out_of_service, start, current_dir,
+                            has_req_here, has_req_above, has_req_below,
+                            door_timer_done)
+    begin
+        s_next_state <= s_state;
+
+        if reset = '1' then
+            s_next_state <= ST_IDLE;
+        elsif out_of_service = '1' then
+            s_next_state <= ST_OUT_OF_SERVICE;
+        elsif start = '0' then
+            s_next_state <= ST_IDLE;
+        else
+            case s_state is
+                when ST_IDLE =>
+                    -- com pedido acima e abaixo, sobe primeiro
+                    if has_req_here = '1' then
+                        s_next_state <= ST_DOOR_OPENING;
+                    elsif has_req_above = '1' then
+                        s_next_state <= ST_MOVING_UP;
+                    elsif has_req_below = '1' then
+                        s_next_state <= ST_MOVING_DOWN;
+                    else
+                        s_next_state <= ST_IDLE;
+                    end if;
+
+                when ST_MOVING_UP =>
+                    if has_req_here = '1' then
+                        s_next_state <= ST_DOOR_OPENING;
+                    elsif has_req_above = '1' then
+                        s_next_state <= ST_MOVING_UP;
+                    elsif has_req_below = '1' then
+                        s_next_state <= ST_MOVING_DOWN;
+                    else
+                        s_next_state <= ST_IDLE;
+                    end if;
+
+                when ST_MOVING_DOWN =>
+                    if has_req_here = '1' then
+                        s_next_state <= ST_DOOR_OPENING;
+                    elsif has_req_below = '1' then
+                        s_next_state <= ST_MOVING_DOWN;
+                    elsif has_req_above = '1' then
+                        s_next_state <= ST_MOVING_UP;
+                    else
+                        s_next_state <= ST_IDLE;
+                    end if;
+
+                when ST_DOOR_OPENING =>
+                    s_next_state <= ST_DOOR_OPEN;
+
+                when ST_DOOR_OPEN =>
+                    if door_timer_done = '1' then
+                        s_next_state <= ST_DOOR_CLOSING;
+                    else
+                        s_next_state <= ST_DOOR_OPEN;
+                    end if;
+
+                when ST_DOOR_CLOSING =>
+                    -- segue no sentido em que chegou, so inverte sem pedido a frente
+                    if has_req_here = '1' then
+                        s_next_state <= ST_DOOR_OPENING; -- reabre
+                    elsif current_dir = DIR_DOWN and has_req_below = '1' then
+                        s_next_state <= ST_MOVING_DOWN;
+                    elsif current_dir /= DIR_DOWN and has_req_above = '1' then
+                        s_next_state <= ST_MOVING_UP;
+                    elsif has_req_above = '1' then
+                        s_next_state <= ST_MOVING_UP;
+                    elsif has_req_below = '1' then
+                        s_next_state <= ST_MOVING_DOWN;
+                    else
+                        s_next_state <= ST_IDLE;
+                    end if;
+
+                when ST_OUT_OF_SERVICE =>
+                    s_next_state <= ST_IDLE;
+
+                when others =>
+                    s_next_state <= ST_IDLE;
+            end case;
+        end if;
+    end process p_next_state;
+
+    -- Comandos para a PO
+    p_outputs : process (s_state, s_op_en, current_dir, has_req_here,
+                         has_req_above, has_req_below, door_timer_done)
+    begin
+        cmd_inc_floor    <= '0';
+        cmd_dec_floor    <= '0';
+        cmd_set_dir      <= DIR_IDLE;
+        cmd_load_dir     <= '0';
+        cmd_clear_floor  <= '0';
+        cmd_door_cnt_rst <= '0';
+        cmd_door_cnt_en  <= '0';
+        service_done     <= '0';
+
+        if s_op_en = '1' then
+            case s_state is
+                when ST_IDLE =>
+                    cmd_load_dir <= '1';
+                    if has_req_here = '1' then
+                        cmd_set_dir <= DIR_IDLE;
+                    elsif has_req_above = '1' then
+                        cmd_set_dir <= DIR_UP;
+                    elsif has_req_below = '1' then
+                        cmd_set_dir <= DIR_DOWN;
+                    else
+                        cmd_set_dir <= DIR_IDLE;
+                    end if;
+
+                when ST_MOVING_UP =>
+                    -- nao anda no ciclo em que chega no andar
+                    if has_req_here = '0' then
+                        cmd_load_dir <= '1';
+                        if has_req_above = '1' then
+                            cmd_inc_floor <= '1';
+                            cmd_set_dir   <= DIR_UP;
+                        elsif has_req_below = '1' then
+                            cmd_set_dir   <= DIR_DOWN;
+                        else
+                            cmd_set_dir   <= DIR_IDLE;
+                        end if;
+                    end if;
+
+                when ST_MOVING_DOWN =>
+                    if has_req_here = '0' then
+                        cmd_load_dir <= '1';
+                        if has_req_below = '1' then
+                            cmd_dec_floor <= '1';
+                            cmd_set_dir   <= DIR_DOWN;
+                        elsif has_req_above = '1' then
+                            cmd_set_dir   <= DIR_UP;
+                        else
+                            cmd_set_dir   <= DIR_IDLE;
+                        end if;
+                    end if;
+
+                when ST_DOOR_OPENING =>
+                    cmd_clear_floor  <= '1';
+                    cmd_door_cnt_rst <= '1';
+                    service_done     <= '1';
+
+                when ST_DOOR_OPEN =>
+                    if door_timer_done = '0' then
+                        cmd_door_cnt_en <= '1';
+                    end if;
+
+                when ST_DOOR_CLOSING =>
+                    if has_req_here = '0' then
+                        cmd_load_dir <= '1';
+                        if current_dir = DIR_DOWN then
+                            if has_req_below = '1' then
+                                cmd_set_dir <= DIR_DOWN;
+                            elsif has_req_above = '1' then
+                                cmd_set_dir <= DIR_UP;
+                            else
+                                cmd_set_dir <= DIR_IDLE;
+                            end if;
+                        else
+                            if has_req_above = '1' then
+                                cmd_set_dir <= DIR_UP;
+                            elsif has_req_below = '1' then
+                                cmd_set_dir <= DIR_DOWN;
+                            else
+                                cmd_set_dir <= DIR_IDLE;
+                            end if;
+                        end if;
+                    end if;
+
+                when ST_OUT_OF_SERVICE =>
+                    null;
+
+                when others =>
+                    null;
+            end case;
+        end if;
+    end process p_outputs;
+
+    fsm_state      <= s_state;
+    -- serviced_* so vale quando service_done = '1'
+    serviced_floor <= current_floor;
+    serviced_dir   <= current_dir;
+end architecture rtl;
