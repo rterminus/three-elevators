@@ -1,5 +1,20 @@
 # Controlador de Três Elevadores
 
+## Compilar e simular o prédio
+
+Use Python 3.10 ou posterior com GHDL. A suíte foi executada com GHDL 6.1.0, backend mcode, em VHDL-2008. Se o executável estiver fora do PATH, use a variável de ambiente GHDL ou passe o caminho com --ghdl.
+
+~~~sh
+python sim/run.py analyze
+python sim/run.py test
+python sim/run.py test --scenario 8
+python sim/run.py test-unit
+~~~
+
+O Makefile oferece os atalhos make analyze, make test, make test CASE=8 e make test-unit. Os logs e o resumo de cada rodada ficam em sim/logs/<execução> e as ondas em sim/waveforms/<execução>. Um teste que falha ou fica bloqueado faz o comando retornar código diferente de zero.
+
+Veja [os comandos de simulação e captura](sim/scripts_de_simulacao.txt) e [a seção de integração e verificação para o relatório](docs/report/secao_integrante4.md).
+
 ## Contrato do Controlador Local e PC (Integrante 2)
 
 > **Situação na Etapa 3:** as interfaces de `elevator_control_unit` e `elevator_controller` estão congeladas, e a `architecture rtl` da PC (`src/elevator_control_unit.vhd`) está implementada e validada em simulação. A validação usou o testbench `tb/tb_elevator_controller.vhd` com um modelo de referência da PO no lugar do stub (o modelo não faz parte do repositório). A simulação completa com os arquivos reais aguarda a implementação da PO (`src/elevator_datapath.vhd`, Integrante 1).

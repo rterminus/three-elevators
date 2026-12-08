@@ -2,3 +2,4 @@ work-obj*
 *.ghw
 *.vcd
 *.wlf
+/sim/logs/

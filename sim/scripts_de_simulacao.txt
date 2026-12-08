@@ -1,0 +1,43 @@
+Simulação do controlador dos três elevadores
+
+Pré-requisitos
+  Python 3.10 ou posterior.
+  GHDL com suporte a referências hierárquicas VHDL-2008.
+  A suíte foi exercitada com GHDL 6.1.0, backend mcode, no Windows.
+  Coloque o GHDL no PATH ou use --ghdl CAMINHO. A variável GHDL também é aceita.
+
+Execute a partir da raiz do projeto
+  python sim/run.py analyze
+  python sim/run.py test
+  python sim/run.py test --scenario 8
+  python sim/run.py test-unit
+
+O código é analisado na ordem pacote, parte operativa, parte de controle,
+controlador local, escalonador e controlador do prédio. O runner cria uma
+biblioteca de trabalho temporária para cada execução. O modo test usa
+--assert-level=error e executa cada cenário em uma simulação independente.
+Um código de saída 0 indica aprovação. O runner registra teste ausente ou
+erro de compilação como bloqueio e executa os demais casos independentes.
+
+Saídas
+  sim/logs/<execução>/resultado.md     resumo, logs e SHA-256 das fontes
+  sim/logs/<execução>/C01.log          log individual, com o comando efetivo
+  sim/waveforms/<execução>/C01.ghw     onda com tipos VHDL, para abrir no GTKWave
+  sim/waveforms/<execução>/C01.vcd     sinais compatíveis com VCD, para as figuras
+
+Figuras para o relatório
+  Instale Pillow apenas no Python que for usado para gerar as figuras.
+  python -m pip install Pillow
+  python sim/capture.py sim/waveforms/<execução>/C02.vcd --scenario 2
+  python sim/capture.py sim/waveforms/<execução>/C06.vcd --scenario 6
+  python sim/capture.py sim/waveforms/<execução>/C08.vcd --scenario 8
+
+O script grava em sim/imagens_de_forma_de_onda/<execução>. Também aceita os
+cenários 10 e 12 para diagnóstico. Use --from-ns e --to-ns para destacar a
+janela relevante. As capturas de um cenário reprovado devem ser identificadas
+como diagnóstico.
+
+Antes de entregar, copie as fontes, testbenches e scripts para uma pasta
+limpa, rode analyze e test, e inclua os logs e as ondas da rodada aprovada no
+pacote. Os logs e as ondas estão excluídos do Git e devem ser incluídos no
+arquivo compactado caso ele seja gerado a partir apenas dos arquivos rastreados.

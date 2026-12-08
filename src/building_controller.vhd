@@ -43,6 +43,8 @@ architecture structural of building_controller is
     signal s_assign_floor      : floor_array_t;
     signal s_assign_dir        : dir_array_t;
     signal s_assign_valid      : std_logic_vector(0 to NUM_ELEVATORS - 1);
+    signal s_pending_up        : request_vector_t;
+    signal s_pending_down      : request_vector_t;
 
     signal s_local_valid_vec   : std_logic_vector(0 to NUM_ELEVATORS - 1);
     signal s_elev_err_vec      : std_logic_vector(0 to NUM_ELEVATORS - 1);
@@ -94,8 +96,8 @@ begin
             assign_floor      => s_assign_floor,
             assign_dir        => s_assign_dir,
             assign_valid      => s_assign_valid,
-            pending_up_vec    => open,
-            pending_down_vec  => open,
+            pending_up_vec    => s_pending_up,
+            pending_down_vec  => s_pending_down,
             invalid_call_err  => s_sched_err,
             done              => done
         );
