@@ -2,9 +2,18 @@
 
 ## Contrato do Controlador Local e PC (Integrante 2)
 
-> **Etapa 1 concluída:** as interfaces de `elevator_control_unit` e `elevator_controller` estão congeladas e o comportamento da FSM está definido. A implementação RTL da FSM fica para a Etapa 2; até lá, `src/elevator_control_unit.vhd` continua sendo stub.
+> **Situação na Etapa 3:** as interfaces de `elevator_control_unit` e `elevator_controller` estão congeladas, e a `architecture rtl` da PC (`src/elevator_control_unit.vhd`) está implementada e validada em simulação. A validação usou o testbench `tb/tb_elevator_controller.vhd` com um modelo de referência da PO no lugar do stub (o modelo não faz parte do repositório). A simulação completa com os arquivos reais aguarda a implementação da PO (`src/elevator_datapath.vhd`, Integrante 1).
 
-**Especificação completa da FSM** (diagrama de estados, transições, ações por estado e exemplo ciclo a ciclo): [docs/diagrams/fsm_elevator.md](docs/diagrams/fsm_elevator.md)
+**Arquivos do Integrante 2:**
+
+| Arquivo | Conteúdo |
+|---|---|
+| [docs/diagrams/fsm_elevator.md](docs/diagrams/fsm_elevator.md) | Especificação completa da FSM: transições, ações por estado e exemplo ciclo a ciclo |
+| [docs/diagrams/fsm_elevator.png](docs/diagrams/fsm_elevator.png) | Diagrama final de estados, gerado a partir de [docs/diagrams/fsm_elevator.dot](docs/diagrams/fsm_elevator.dot) |
+| [src/elevator_control_unit.vhd](src/elevator_control_unit.vhd) | PC do elevador (`architecture rtl`) |
+| [src/elevator_controller.vhd](src/elevator_controller.vhd) | Controlador local: liga a PO e a PC |
+| [tb/tb_elevator_controller.vhd](tb/tb_elevator_controller.vhd) | Testbench do controlador local (ver [Testbench do controlador local](#testbench-do-controlador-local)) |
+| [docs/report/secao_integrante2.md](docs/report/secao_integrante2.md) | Rascunho da seção do relatório |
 
 ### Interfaces congeladas
 
@@ -100,8 +109,20 @@ Estes pontos completam as decisões acima. Estão detalhados em [docs/diagrams/f
 - **Confirmações extras:** `service_done` também acontece em paradas causadas só por chamada de cabine (andares que o escalonador não atribuiu) e pode se repetir para o mesmo andar (reabertura). O escalonador deve aceitar `service_done` sem pendência correspondente.
 - **Manutenção:** não atribua chamadas a elevador com `fsm_state = ST_OUT_OF_SERVICE`. Ao sair da manutenção, ele volta em `ST_IDLE`.
 
-### Pendências para a Etapa 2
+### Testbench do controlador local
 
-- Definir o limite do contador de porta, que determina quantos ciclos a porta fica aberta. Sugestão: uma constante em `elevator_pkg.vhd`, combinada pelo grupo.
-- Definir o destino dos pedidos registrados enquanto o elevador está em `ST_OUT_OF_SERVICE`. Pela especificação, a PC não os apaga, e eles são atendidos quando o elevador volta.
-- Implementar a FSM em `src/elevator_control_unit.vhd`, sem mudar a entidade, e escrever `tb/tb_elevator_controller.vhd`, usando o exemplo da especificação como primeiro caso de teste.
+`tb/tb_elevator_controller.vhd` testa o `elevator_controller` (PO + PC) só pelas portas. Cobre os cenários 1 (inicialização), 2 (pedido local para o andar 10), 3 (pedidos para 5, 12 e 20), 4 (pedidos em direções opostas) e a parte local do cenário 10 (andares 0 e 32 e pedidos inválidos 33 e 63). Um processo monitor confere regras em todo ciclo, por exemplo: no máximo 1 andar por ciclo e `service_done` só em `ST_DOOR_OPENING`.
+
+```sh
+ghdl -a --std=08 src/elevator_pkg.vhd src/elevator_datapath.vhd src/elevator_control_unit.vhd src/elevator_controller.vhd tb/tb_elevator_controller.vhd
+ghdl -e --std=08 tb_elevator_controller
+ghdl -r --std=08 tb_elevator_controller --wave=sim/waveforms/tb_elevator_controller.ghw
+```
+
+A simulação termina com `Simulacao concluida com sucesso.` ou informa o número de falhas e sai com código diferente de zero. Da PO, o testbench aceita qualquer tempo de porta de até 1000 ciclos e `invalid_floor_err` combinacional ou registrado.
+
+### Pendências
+
+- **Simulação completa (Integrante 1):** enquanto `src/elevator_datapath.vhd` for stub, o testbench falha nos cenários 2, 3, 4 e 10, porque a PO não registra pedidos, não calcula `has_req_*` e não sinaliza `invalid_floor_err`. O comportamento esperado está em [O que a PC espera da PO](#o-que-a-pc-espera-da-po-integrante-1).
+- **Tempo de porta (grupo):** definir o limite do contador de porta, que determina quantos ciclos a porta fica aberta. Sugestão: uma constante em `elevator_pkg.vhd`.
+- **Pedidos durante a manutenção (grupo):** definir o destino dos pedidos registrados enquanto o elevador está em `ST_OUT_OF_SERVICE`. Pela especificação, a PC não os apaga, e eles são atendidos quando o elevador volta.

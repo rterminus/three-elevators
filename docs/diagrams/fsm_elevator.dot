@@ -1,0 +1,64 @@
+// FSM do elevator_control_unit
+// Gerar a figura: dot -Tpng -Gdpi=200 fsm_elevator.dot -o fsm_elevator.png
+digraph fsm_elevator {
+    graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.7, ranksep=1.0,
+           pad=0.3, newrank=true, labelloc=b, labeljust=l,
+           label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fffbe6" color="#b8a24a">
+<tr><td align="left"><b>Prioridade em todos os estados:</b> 1) reset = '1' leva a ST_IDLE; 2) out_of_service = '1' leva a ST_OUT_OF_SERVICE;</td></tr>
+<tr><td align="left">3) start = '0' leva a ST_IDLE; 4) transições locais, com has_req_here testado antes de has_req_above e has_req_below.</td></tr>
+<tr><td align="left"><b>sem pedidos:</b> has_req_here = has_req_above = has_req_below = '0'.</td></tr>
+<tr><td align="left"><b>Saídas:</b> comandos e service_done só saem com reset = '0', out_of_service = '0' e start = '1' (s_op_en = '1').</td></tr>
+<tr><td align="left"><b>Não desenhadas (defensivas):</b> em ST_MOVING_UP/ST_MOVING_DOWN, se os pedidos à frente sumirem sem atendimento,</td></tr>
+<tr><td align="left">a FSM vai para o sentido oposto (se houver pedido atrás) ou para ST_IDLE. Não ocorrem em operação normal.</td></tr>
+</table>>];
+    node  [shape=box, style="rounded,filled", fillcolor="#dbe7f5", color="#1f4e79",
+           fontname="Helvetica", fontsize=12, penwidth=1.5, margin="0.18,0.10"];
+    edge  [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.75];
+
+    inicio   [shape=point, width=0.14, label=""];
+    qualquer [shape=plaintext, style="", label="qualquer\nestado", fontsize=11];
+
+    IDLE    [label=<<b>ST_IDLE</b><br/><font point-size="10">cmd_load_dir = '1'<br/>cmd_set_dir = direção do próximo estado</font>>];
+    UP      [label=<<b>ST_MOVING_UP</b><br/><font point-size="10">cmd_inc_floor se has_req_here = '0'<br/>e has_req_above = '1'</font>>];
+    DOWN    [label=<<b>ST_MOVING_DOWN</b><br/><font point-size="10">cmd_dec_floor se has_req_here = '0'<br/>e has_req_below = '1'</font>>];
+    OPENING [label=<<b>ST_DOOR_OPENING</b><br/><font point-size="10">cmd_clear_floor, cmd_door_cnt_rst<br/>e service_done (1 ciclo)</font>>];
+    OPEN    [label=<<b>ST_DOOR_OPEN</b><br/><font point-size="10">cmd_door_cnt_en<br/>se door_timer_done = '0'</font>>];
+    CLOSING [label=<<b>ST_DOOR_CLOSING</b><br/><font point-size="10">cmd_load_dir = '1' se has_req_here = '0'<br/>cmd_set_dir = próxima direção</font>>];
+    OOS     [label=<<b>ST_OUT_OF_SERVICE</b><br/><font point-size="10">todos os comandos em '0'</font>>,
+             fillcolor="#eeeeee", color="#555555"];
+
+    { rank=same; inicio; qualquer; }
+    { rank=same; IDLE; OOS; }
+    { rank=same; UP; DOWN; }
+    { rank=same; OPENING; CLOSING; }
+
+    // ordem vertical dentro das colunas
+    inicio -> qualquer [style=invis];
+    UP -> DOWN         [style=invis];
+    OPENING -> CLOSING [style=invis];
+
+    inicio -> IDLE [label="reset = '1'"];
+
+    IDLE -> IDLE    [label="sem pedidos"];
+    IDLE -> UP      [label="has_req_here = '0'\nhas_req_above = '1'"];
+    IDLE -> OPENING [label="has_req_here = '1'"];
+    IDLE -> DOWN    [label="has_req_here = '0'\nhas_req_above = '0'\nhas_req_below = '1'"];
+
+    UP -> UP      [label="has_req_here = '0'\nhas_req_above = '1'"];
+    UP -> OPENING [label="has_req_here = '1'"];
+
+    DOWN -> DOWN    [label="has_req_here = '0'\nhas_req_below = '1'"];
+    DOWN -> OPENING [label="has_req_here = '1'"];
+
+    OPENING -> OPEN [label="1 ciclo"];
+    OPEN -> OPEN    [label="door_timer_done = '0'"];
+    OPEN -> CLOSING [label="door_timer_done = '1'"];
+
+    CLOSING -> OPENING [label="has_req_here = '1'\n(reabre)"];
+    CLOSING -> UP      [label="has_req_above = '1' e\n(current_dir /= DIR_DOWN\nou has_req_below = '0')"];
+    CLOSING -> DOWN    [label="has_req_below = '1' e\n(current_dir = DIR_DOWN\nou has_req_above = '0')"];
+    CLOSING -> IDLE    [label="sem pedidos"];
+
+    qualquer -> OOS [label="out_of_service = '1'"];
+    IDLE -> OOS     [dir=back, label="out_of_service = '0'"];
+}
