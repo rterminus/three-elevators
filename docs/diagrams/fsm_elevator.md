@@ -1,6 +1,6 @@
 # FSM do elevador (`elevator_control_unit`)
 
-Especificação da Parte de Controle (PC) de cada elevador, preparada na **Etapa 1** pelo Integrante 2. A implementação RTL fica para a Etapa 2. Até lá, `src/elevator_control_unit.vhd` continua sendo stub.
+Especificação da Parte de Controle (PC) de cada elevador, feita pelo Integrante 2. Ela foi definida na Etapa 1, implementada na Etapa 2 (`architecture rtl` de `src/elevator_control_unit.vhd`) e conferida na Etapa 3 com o testbench `tb/tb_elevator_controller.vhd`. O documento descreve o comportamento final da implementação.
 
 As interfaces congeladas e as decisões combinadas com o grupo estão no [README](../../README.md#contrato-do-controlador-local-e-pc-integrante-2).
 
@@ -44,13 +44,13 @@ As condições abaixo são avaliadas em toda borda de subida, em qualquer estado
 | 3 | `start = '0'` | `ST_IDLE` |
 | 4 | caso contrário | transição local do estado (seção 4) |
 
-Para simplificar, definimos o sinal interno **`op_en`**:
+Na implementação, essa condição é o sinal interno **`s_op_en`**:
 
 ```
-op_en = '1'  quando  reset = '0'  e  out_of_service = '0'  e  start = '1'
+s_op_en = '1'  quando  reset = '0'  e  out_of_service = '0'  e  start = '1'
 ```
 
-**Com `op_en = '0'`, todos os comandos para a PO e o `service_done` ficam inativos.** Ou seja: `cmd_inc_floor = '0'`, `cmd_dec_floor = '0'`, `cmd_set_dir = DIR_IDLE`, `cmd_load_dir = '0'`, `cmd_clear_floor = '0'`, `cmd_door_cnt_rst = '0'`, `cmd_door_cnt_en = '0'` e `service_done = '0'`. Isso vale inclusive no ciclo em que o reset, a manutenção ou o `start = '0'` acabaram de chegar e o estado ainda não mudou.
+**Com `s_op_en = '0'`, todos os comandos para a PO e o `service_done` ficam inativos.** Ou seja: `cmd_inc_floor = '0'`, `cmd_dec_floor = '0'`, `cmd_set_dir = DIR_IDLE`, `cmd_load_dir = '0'`, `cmd_clear_floor = '0'`, `cmd_door_cnt_rst = '0'`, `cmd_door_cnt_en = '0'` e `service_done = '0'`. Isso vale inclusive no ciclo em que o reset, a manutenção ou o `start = '0'` acabaram de chegar e o estado ainda não mudou.
 
 ---
 
@@ -109,6 +109,8 @@ stateDiagram-v2
 - Dentro de `EM_OPERACAO`, as transições assumem `reset = '0'` e `out_of_service = '0'`. As que testam `has_req_*` ou `door_timer_done` assumem também `start = '1'`.
 - `reset = '1'` leva **qualquer** estado a `ST_IDLE`, inclusive os de dentro de `EM_OPERACAO`. Por isso ele aparece na nota e não como uma seta saindo de cada estado.
 
+A mesma máquina, com as ações de cada estado, está na figura [fsm_elevator.png](fsm_elevator.png), para uso no relatório. Ela é gerada a partir de [fsm_elevator.dot](fsm_elevator.dot) com `dot -Tpng -Gdpi=200 fsm_elevator.dot -o fsm_elevator.png`. As transições defensivas marcadas com (*) na seção 4 não aparecem na figura; a legenda dela explica isso.
+
 ---
 
 ## 4. Tabela de transições locais
@@ -142,6 +144,8 @@ Vale com `reset = '0'`, `out_of_service = '0'` e `start = '1'` (prioridade 4). A
 
 (*) Transições defensivas. Na operação normal, um pedido só some quando é atendido (via `cmd_clear_floor`, emitido pela própria PC), então essas transições não acontecem. Elas estão definidas para que a FSM fique completa.
 
+No código, o `case` também tem um ramo `when others` que leva a `ST_IDLE`. Ele nunca é alcançado, porque os 7 estados estão cobertos, e existe só por segurança.
+
 ### Política local de movimentação
 
 - **Subindo:** continua subindo enquanto `has_req_above = '1'`, parando em todo andar com `has_req_here = '1'`. Só inverte quando `has_req_above = '0'` e `has_req_below = '1'`.
@@ -154,7 +158,7 @@ Vale com `reset = '0'`, `out_of_service = '0'` e `start = '1'` (prioridade 4). A
 
 ## 5. Ações por estado
 
-Valores com `op_en = '1'`. Com `op_en = '0'`, todos os comandos e o `service_done` ficam inativos (seção 2).
+Valores com `s_op_en = '1'`. Com `s_op_en = '0'`, todos os comandos e o `service_done` ficam inativos (seção 2).
 
 ### 5.1 Comandos enviados à PO
 
@@ -197,7 +201,7 @@ Com isso, `current_dir` (o registrador na PO) acompanha o estado: vale `DIR_UP` 
 
 - `fsm_state` é o próprio registrador de estado.
 - `serviced_floor` e `serviced_dir` são cópias contínuas de `current_floor` e `current_dir`. **O escalonador só deve lê-las no ciclo em que `service_done = '1'`.**
-- `service_done` e `cmd_clear_floor` são sempre emitidos juntos, no mesmo ciclo de `ST_DOOR_OPENING`. Se `op_en = '0'` nesse ciclo, nenhum dos dois sai: o pedido continua na PO e é atendido de novo quando a operação voltar.
+- `service_done` e `cmd_clear_floor` são sempre emitidos juntos, no mesmo ciclo de `ST_DOOR_OPENING`. Se `s_op_en = '0'` nesse ciclo, nenhum dos dois sai: o pedido continua na PO e é atendido de novo quando a operação voltar.
 
 ---
 
@@ -240,11 +244,25 @@ O que o exemplo mostra:
 
 **Inversão de sentido:** se, no ciclo 9, houvesse um pedido no andar 1 (`has_req_below = '1'`), a FSM iria de `ST_DOOR_CLOSING` para `ST_MOVING_DOWN`, carregando `DIR_DOWN`. Já se houvesse pedidos no andar 1 e no andar 5, ela seguiria para `ST_MOVING_UP`, porque `current_dir = DIR_UP` e ainda existe pedido acima.
 
+No testbench, o Cenário 2 executa essa mesma sequência para um pedido no andar 10, e o Cenário 4 executa a inversão de sentido (andares 15, 22 e depois 8).
+
 ---
 
-## 8. Orientações para a implementação (Etapa 2)
+## 8. Implementação e verificação
 
-- **Estrutura sugerida:** um processo síncrono para o registrador de estado (com `reset` síncrono) e um processo combinacional para o próximo estado e as saídas. Toda saída deve ter valor padrão no início do processo combinacional, para não inferir latch.
-- **Ordem das condições:** seguir a ordem das seções 2 e 4, com `reset`, `out_of_service` e `start` testados antes das transições locais. Os comandos devem ser gateados por `op_en`.
+**Estrutura do código** (`architecture rtl` de `src/elevator_control_unit.vhd`):
+
+| Parte | Tipo | Função |
+|---|---|---|
+| `p_state_reg` | processo síncrono | Registrador de estado `s_state`, atualizado em `rising_edge(clk)`, com `reset` síncrono levando a `ST_IDLE` |
+| `p_next_state` | processo combinacional | Calcula `s_next_state` com as prioridades da seção 2 e as transições da seção 4 |
+| `p_outputs` | processo combinacional | Começa com todos os comandos e `service_done` inativos e aplica a seção 5 quando `s_op_en = '1'` |
+| `s_op_en`, `fsm_state`, `serviced_floor`, `serviced_dir` | atribuições concorrentes | Habilitação da operação e saídas de status (seção 5.3) |
+
+- **Síntese:** `ghdl --synth` infere um único registrador de 3 bits (o estado) e nenhum latch.
 - **Premissas sobre a PO:** a FSM depende das premissas sobre a PO listadas no README, principalmente de `has_req_*` e `door_timer_done` serem combinacionais e sem atraso.
-- **Teste:** o cenário da seção 7 serve como caso de teste para `tb/tb_elevator_controller.vhd`.
+- **Verificação:** `tb/tb_elevator_controller.vhd` testa o `elevator_controller` (PO + PC) só pelas portas, nos cenários 1 (inicialização), 2 (pedido simples), 3 (vários pedidos no mesmo sentido), 4 (pedidos em sentidos opostos) e 10 (limites 0 e 32 e pedidos inválidos). Um monitor confere em todo ciclo:
+  - o andar muda no máximo 1 por ciclo, e só em `ST_MOVING_UP`/`ST_MOVING_DOWN`;
+  - `current_dir` é coerente com o estado;
+  - `service_done` só aparece em `ST_DOOR_OPENING`;
+  - `ST_DOOR_OPENING` e `ST_DOOR_CLOSING` duram 1 ciclo.
