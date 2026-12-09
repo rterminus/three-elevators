@@ -10,7 +10,7 @@
 #show: ieee.with(
   title: [Controlador de Três Elevadores em VHDL],
   abstract: [
-    Este trabalho apresenta a arquitetura de um controlador para três elevadores em um prédio de 33 andares. O projeto combina controladores locais, divididos em Parte Operativa e Parte de Controle, e um escalonador para chamadas externas. Um testbench VHDL verifica 12 cenários que abrangem inicialização, movimento, atendimento, concorrência e limites. Na primeira rodada integrada, o cenário de inicialização passou. A avaliação do atendimento completo depende dos resultados obtidos com a implementação definitiva dos módulos.
+    Este trabalho apresenta um controlador para três elevadores em um prédio de 33 andares. O projeto combina controladores locais, divididos em Parte Operativa e Parte de Controle, e um escalonador de chamadas externas. Um testbench VHDL verifica 12 cenários de inicialização, movimento, atendimento, concorrência e limites. Na rodada integrada com a Parte Operativa implementada, seis cenários passaram. Os demais identificaram falhas na baixa de chamadas após a abertura da porta e no registro de uma chamada de descida no térreo.
   ],
   authors: (
     (

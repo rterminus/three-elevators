@@ -30,15 +30,15 @@ Figuras para o relatório
   A exportação abre o GHW no GTKWave, gera um PostScript e converte em PNG.
   Informe os executáveis com --gtkwave e --ghostscript se estiverem fora do PATH.
 
-  python sim/exportar_capturas.py sim/waveforms/<execução>/C02.ghw --scenario 2 --from-ns 30 --to-ns 175 --output docs/report/figuras/C02.png
+  python sim/exportar_capturas.py sim/waveforms/<execução>/C02.ghw --scenario 2 --from-ns 30 --to-ns 265 --output docs/report/figuras/C02.png
 
-O exemplo reproduz a janela da rodada preliminar. Selecione os tempos do
+O exemplo reproduz a janela da rodada integrada com a PO. Selecione os tempos do
 trecho relevante na rodada que for usar. O exportador aceita os cenários
 2, 6, 8, 10 e 12. Identifique as figuras de cenários reprovados como
 diagnóstico. O renderizador VCD sim/capture.py continua disponível para
 diagnóstico rápido e aceita os mesmos números de cenário.
 
-Para o recorte preliminar do cenário 10, a asserção interrompeu a rodada
+Para o recorte de diagnóstico do cenário 10, a asserção interrompeu a rodada
 principal em 976 ns. Para registrar a transição no GHW, o mesmo testbench
 foi executado até 990 ns com --assert-level=none --stop-time=990ns.
 Só a captura de diagnóstico usa essa execução estendida.

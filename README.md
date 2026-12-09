@@ -23,7 +23,7 @@ O [arquivo principal](docs/report/main.typ) usa o modelo IEEE do relatório ante
 typst compile --root . docs/report/main.typ relatorio-rascunho.pdf
 ~~~
 
-O fonte inclui os resultados da primeira rodada integrada e indica onde inserir as seções dos integrantes 1, 2 e 3. O PDF de entrega será gerado depois da consolidação das seções e da validação final.
+O fonte inclui os resultados da rodada com a Parte Operativa integrada e indica onde inserir as seções dos integrantes 1, 2 e 3. O PDF de entrega será gerado depois da consolidação das seções e da validação final.
 
 ## Contrato do Controlador Local e PC (Integrante 2)
 

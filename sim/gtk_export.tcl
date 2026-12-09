@@ -13,21 +13,21 @@ switch -- $env(ELEVATOR_SCENARIO) {
       $e0.s_cmd_inc_floor $e0.current_floor $e0.fsm_state $e0.service_done
   }
   6 {
-    lappend signals {*}$hall $e1.ext_assign_valid $e1.ext_assign_floor \
-      $e1.current_floor $e1.fsm_state $e1.service_done $tb.done
+    lappend signals {*}$hall $e1.ext_assign_valid $e1.current_floor \
+      $e1.fsm_state $e1.service_done $e1.serviced_dir "$dut.s_pending_up\[32:0\]"
   }
   8 {
     lappend signals {*}$hall \
-      $e0.ext_assign_valid $e1.ext_assign_valid $e2.ext_assign_valid \
+      "$dut.s_assign_valid\[0:2\]" "$dut.s_service_done\[0:2\]" \
       $e0.current_floor $e1.current_floor $e2.current_floor \
-      $e0.service_done $e1.service_done $e2.service_done $tb.done
+      "$dut.s_pending_up\[32:0\]"
   }
   10 {
     lappend signals {*}$hall "$dut.s_pending_down\[32:0\]" $tb.invalid_error
   }
   12 {
     lappend signals {*}$hall $e0.ext_assign_valid $e0.ext_assign_floor \
-      $e0.fsm_state $e0.service_done $tb.done
+      $e0.fsm_state $e0.service_done "$dut.s_pending_up\[32:0\]"
   }
 }
 
