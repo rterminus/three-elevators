@@ -1,0 +1,49 @@
+Simulação do controlador dos três elevadores
+
+Pré-requisitos
+  Python 3.10 ou posterior.
+  GHDL com suporte a referências hierárquicas VHDL-2008.
+  A suíte foi exercitada com GHDL 6.1.0, backend mcode, no Windows.
+  Coloque o GHDL no PATH ou use --ghdl CAMINHO. A variável GHDL também é aceita.
+
+Execute a partir da raiz do projeto
+  python sim/run.py analyze
+  python sim/run.py test
+  python sim/run.py test --scenario 8
+  python sim/run.py test-unit
+
+O código é analisado na ordem pacote, parte operativa, parte de controle,
+controlador local, escalonador e controlador do prédio. O runner cria uma
+biblioteca de trabalho temporária para cada execução. O modo test usa
+--assert-level=error e executa cada cenário em uma simulação independente.
+Um código de saída 0 indica aprovação. O runner registra teste ausente ou
+erro de compilação como bloqueio e executa os demais casos independentes.
+
+Saídas
+  sim/logs/<execução>/resultado.md     resumo, logs e SHA-256 das fontes
+  sim/logs/<execução>/C01.log          log individual, com o comando efetivo
+  sim/waveforms/<execução>/C01.ghw     onda com tipos VHDL, para abrir no GTKWave
+  sim/waveforms/<execução>/C01.vcd     sinais compatíveis com VCD, para as figuras
+
+Figuras para o relatório
+  Use GTKWave 3 com suporte a Tcl, Ghostscript e Pillow (python -m pip install Pillow).
+  A exportação abre o GHW no GTKWave, gera um PostScript e converte em PNG.
+  Informe os executáveis com --gtkwave e --ghostscript se estiverem fora do PATH.
+
+  python sim/exportar_capturas.py sim/waveforms/<execução>/C02.ghw --scenario 2 --from-ns 30 --to-ns 265 --output docs/report/figuras/C02.png
+
+O exemplo reproduz a janela da rodada integrada com a PO. Selecione os tempos do
+trecho relevante na rodada que for usar. O exportador aceita os cenários
+2, 6, 8, 10 e 12. Identifique as figuras de cenários reprovados como
+diagnóstico. O renderizador VCD sim/capture.py continua disponível para
+diagnóstico rápido e aceita os mesmos números de cenário.
+
+Para o recorte de diagnóstico do cenário 10, a asserção interrompeu a rodada
+principal em 976 ns. Para registrar a transição no GHW, o mesmo testbench
+foi executado até 990 ns com --assert-level=none --stop-time=990ns.
+Só a captura de diagnóstico usa essa execução estendida.
+
+Antes de entregar, copie as fontes, testbenches e scripts para uma pasta
+limpa, rode analyze e test, e inclua os logs e as ondas da rodada aprovada no
+pacote. Os logs e as ondas estão excluídos do Git e devem ser incluídos no
+arquivo compactado caso ele seja gerado a partir apenas dos arquivos rastreados.
