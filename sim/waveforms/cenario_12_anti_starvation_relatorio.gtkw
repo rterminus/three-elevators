@@ -1,0 +1,34 @@
+[*] GTKWave save file
+[dumpfile] "sim/waveforms/tb_global_scheduler.vcd"
+[timestart] 2420000000
+[size] 1640 850
+[pos] -1 -1
+[sst_width] 210
+[signals_width] 245
+*-23.712928 2465000000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+@28
++{clk} tb_global_scheduler.dut.clk
+@24
++{ext_call_floor} tb_global_scheduler.dut.ext_call_floor
+@28
++{ext_call_valid} tb_global_scheduler.dut.ext_call_valid
+@28
++{st_has_unassigned} tb_global_scheduler.dut.st_has_unassigned
+@28
++{w_has_eligible} tb_global_scheduler.dut.w_has_eligible
+@28
++{cmd_inc_age} tb_global_scheduler.dut.cmd_inc_age
+@28
++{cmd_latch_cand} tb_global_scheduler.dut.cmd_latch_cand
+@28
++{cmd_commit_assign} tb_global_scheduler.dut.cmd_commit_assign
+@22
++{r_pend_up[32:0]} tb_global_scheduler.dut.r_pend_up[32:0]
+@22
++{r_assign_up[32:0]} tb_global_scheduler.dut.r_assign_up[32:0]
+@24
++{r_cand_floor} tb_global_scheduler.dut.r_cand_floor
+@24
++{w_best_elev} tb_global_scheduler.dut.w_best_elev
+@28
++{assign_valid[0:2]} tb_global_scheduler.dut.assign_valid[0:2]

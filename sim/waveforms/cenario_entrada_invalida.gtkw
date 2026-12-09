@@ -1,0 +1,20 @@
+[*] GTKWave save file
+[dumpfile] "sim/waveforms/tb_global_scheduler.vcd"
+[timestart] 3015000000
+[size] 1640 850
+[pos] -1 -1
+[sst_width] 210
+[signals_width] 245
+*-22.323886 3035000000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+@28
++{clk} tb_global_scheduler.dut.clk
+@24
++{ext_call_floor} tb_global_scheduler.dut.ext_call_floor
+@28
++{ext_call_valid} tb_global_scheduler.dut.ext_call_valid
+@28
++{invalid_call_err} tb_global_scheduler.dut.invalid_call_err
+@22
++{r_pend_up[32:0]} tb_global_scheduler.dut.r_pend_up[32:0]
+@22
++{r_pend_down[32:0]} tb_global_scheduler.dut.r_pend_down[32:0]

@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1110" viewBox="0 0 1800 1110">
+<rect width="1800" height="1110" fill="#ffffff"/>
+<text x="36.00" y="46.00" fill="#24344a" font-family="DejaVu Sans" font-weight="700" font-size="32" text-anchor="start">Chamadas concorrentes, travamento e limpeza atômica</text>
+<text x="37.00" y="76.00" fill="#506176" font-family="DejaVu Sans" font-weight="400" font-size="18" text-anchor="start">tb_global_scheduler.dut · Vetores de 33 bits exibidos como conjuntos de andares</text>
+<text x="37.00" y="127.00" fill="#24344a" font-family="DejaVu Sans" font-weight="700" font-size="23" text-anchor="start">A · Registro de {3, 9, 18, 24, 31} e despacho sequencial sem duplicação</text>
+<rect x="36" y="162" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="187.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">clk</text>
+<rect x="36" y="200" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="225.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">ext_call_floor</text>
+<rect x="36" y="238" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="263.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">ext_call_valid</text>
+<rect x="36" y="276" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="301.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_pend_up[32:0]</text>
+<rect x="36" y="314" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="339.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_pend_down[32:0]</text>
+<rect x="36" y="352" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="377.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_assign_up[32:0]</text>
+<rect x="36" y="390" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="415.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_assign_down[32:0]</text>
+<rect x="36" y="428" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="453.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_cand_floor</text>
+<rect x="36" y="466" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="491.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">assign_valid[0:2]</text>
+<rect x="36" y="504" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="529.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">elev_service_done[0:2]</text>
+<path d="M391.70 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="391.70" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2520</text>
+<path d="M480.64 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="480.64" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2540</text>
+<path d="M569.58 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="569.58" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2560</text>
+<path d="M658.52 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="658.52" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2580</text>
+<path d="M747.45 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="747.45" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2600</text>
+<path d="M836.39 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="836.39" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2620</text>
+<path d="M925.33 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="925.33" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2640</text>
+<path d="M1014.27 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1014.27" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2660</text>
+<path d="M1103.20 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1103.20" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2680</text>
+<path d="M1192.14 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1192.14" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2700</text>
+<path d="M1281.08 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1281.08" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2720</text>
+<path d="M1370.02 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1370.02" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2740</text>
+<path d="M1458.95 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1458.95" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2760</text>
+<path d="M1547.89 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1547.89" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2780</text>
+<path d="M1636.83 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1636.83" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2800</text>
+<path d="M1725.77 162 V542" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1725.77" y="566.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2820</text>
+<path d="M325 162 V542 H1748 V162" stroke="#b3c1cf" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M947.56 155 V542" stroke="#a74414" stroke-width="1.8" fill="none" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<text x="955.56" y="149.00" fill="#a74414" font-family="DejaVu Sans" font-weight="700" font-size="17" text-anchor="start">5 despachos</text>
+<path d="M325 170 H347.23 V192 H369.47 V170 H391.70 V192 H413.94 V170 H436.17 V192 H458.41 V170 H480.64 V192 H502.88 V170 H525.11 V192 H547.34 V170 H569.58 V192 H591.81 V170 H614.05 V192 H636.28 V170 H658.52 V192 H680.75 V170 H702.98 V192 H725.22 V170 H747.45 V192 H769.69 V170 H791.92 V192 H814.16 V170 H836.39 V192 H858.62 V170 H880.86 V192 H903.09 V170 H925.33 V192 H947.56 V170 H969.80 V192 H992.03 V170 H1014.27 V192 H1036.50 V170 H1058.73 V192 H1080.97 V170 H1103.20 V192 H1125.44 V170 H1147.67 V192 H1169.91 V170 H1192.14 V192 H1214.38 V170 H1236.61 V192 H1258.84 V170 H1281.08 V192 H1303.31 V170 H1325.55 V192 H1347.78 V170 H1370.02 V192 H1392.25 V170 H1414.48 V192 H1436.72 V170 H1458.95 V192 H1481.19 V170 H1503.42 V192 H1525.66 V170 H1547.89 V192 H1570.12 V170 H1592.36 V192 H1614.59 V170 H1636.83 V192 H1659.06 V170 H1681.30 V192 H1703.53 V170 H1725.77 V192 H1748" stroke="#0e5579" stroke-width="2.5" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M325.00 219 L330.00 207 H364.47 L369.47 219 L364.47 231 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="347.23" y="225.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">1</text>
+<path d="M369.47 219 L374.47 207 H453.41 L458.41 219 L453.41 231 H374.47 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="413.94" y="225.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">3</text>
+<path d="M458.41 219 L463.41 207 H542.34 L547.34 219 L542.34 231 H463.41 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="502.88" y="225.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">9</text>
+<path d="M547.34 219 L552.34 207 H631.28 L636.28 219 L631.28 231 H552.34 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="591.81" y="225.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">18</text>
+<path d="M636.28 219 L641.28 207 H720.22 L725.22 219 L720.22 231 H641.28 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="680.75" y="225.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">24</text>
+<path d="M725.22 219 L730.22 207 H1743.00 L1748.00 219 L1743.00 231 H730.22 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1236.61" y="225.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">31</text>
+<path d="M325 268 H369.47 V246 H413.94 V268 H458.41 V246 H502.88 V268 H547.34 V246 H591.81 V268 H636.28 V246 H680.75 V268 H725.22 V246 H769.69 V268 H1748" stroke="#0e5579" stroke-width="2.5" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M325.00 295 L330.00 283 H408.94 L413.94 295 L408.94 307 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="369.47" y="301.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
+<path d="M413.94 295 L418.94 283 H586.81 L591.81 295 L586.81 307 H418.94 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="502.88" y="301.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{3}</text>
+<path d="M591.81 295 L596.81 283 H1743.00 L1748.00 295 L1743.00 307 H596.81 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1169.91" y="301.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{3, 18}</text>
+<path d="M325.00 333 L330.00 321 H497.88 L502.88 333 L497.88 345 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="413.94" y="339.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
+<path d="M502.88 333 L507.88 321 H675.75 L680.75 333 L675.75 345 H507.88 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="591.81" y="339.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9}</text>
+<path d="M680.75 333 L685.75 321 H764.69 L769.69 333 L764.69 345 H685.75 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="725.22" y="339.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9, 24}</text>
+<path d="M769.69 333 L774.69 321 H1743.00 L1748.00 333 L1743.00 345 H774.69 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1258.84" y="339.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9, 24, 31}</text>
+<path d="M325.00 371 L330.00 359 H942.56 L947.56 371 L942.56 383 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="636.28" y="377.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
+<path d="M947.56 371 L952.56 359 H1298.31 L1303.31 371 L1298.31 383 H952.56 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1125.44" y="377.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{3}</text>
+<path d="M1303.31 371 L1308.31 359 H1743.00 L1748.00 371 L1743.00 383 H1308.31 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1525.66" y="377.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{3, 18}</text>
+<path d="M325.00 409 L330.00 397 H1120.44 L1125.44 409 L1120.44 421 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="725.22" y="415.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
+<path d="M1125.44 409 L1130.44 397 H1476.19 L1481.19 409 L1476.19 421 H1130.44 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1303.31" y="415.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9}</text>
+<path d="M1481.19 409 L1486.19 397 H1654.06 L1659.06 409 L1654.06 421 H1486.19 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1570.12" y="415.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9, 24}</text>
+<path d="M1659.06 409 L1664.06 397 H1743.00 L1748.00 409 L1743.00 421 H1664.06 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M325.00 447 L330.00 435 H853.62 L858.62 447 L853.62 459 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="591.81" y="453.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">0</text>
+<path d="M858.62 447 L863.62 435 H1031.50 L1036.50 447 L1031.50 459 H863.62 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="947.56" y="453.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">3</text>
+<path d="M1036.50 447 L1041.50 435 H1209.38 L1214.38 447 L1209.38 459 H1041.50 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1125.44" y="453.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">9</text>
+<path d="M1214.38 447 L1219.38 435 H1387.25 L1392.25 447 L1387.25 459 H1219.38 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1303.31" y="453.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">18</text>
+<path d="M1392.25 447 L1397.25 435 H1565.12 L1570.12 447 L1565.12 459 H1397.25 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1481.19" y="453.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">24</text>
+<path d="M1570.12 447 L1575.12 435 H1743.00 L1748.00 447 L1743.00 459 H1575.12 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1659.06" y="453.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">31</text>
+<path d="M325.00 485 L330.00 473 H942.56 L947.56 485 L942.56 497 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="636.28" y="491.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M947.56 485 L952.56 473 H987.03 L992.03 485 L987.03 497 H952.56 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M992.03 485 L997.03 473 H1120.44 L1125.44 485 L1120.44 497 H997.03 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1058.73" y="491.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M1125.44 485 L1130.44 473 H1164.91 L1169.91 485 L1164.91 497 H1130.44 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M1169.91 485 L1174.91 473 H1298.31 L1303.31 485 L1298.31 497 H1174.91 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1236.61" y="491.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M1303.31 485 L1308.31 473 H1342.78 L1347.78 485 L1342.78 497 H1308.31 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M1347.78 485 L1352.78 473 H1476.19 L1481.19 485 L1476.19 497 H1352.78 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1414.48" y="491.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M1481.19 485 L1486.19 473 H1520.66 L1525.66 485 L1520.66 497 H1486.19 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M1525.66 485 L1530.66 473 H1654.06 L1659.06 485 L1654.06 497 H1530.66 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1592.36" y="491.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M1659.06 485 L1664.06 473 H1698.53 L1703.53 485 L1698.53 497 H1664.06 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M1703.53 485 L1708.53 473 H1743.00 L1748.00 485 L1743.00 497 H1708.53 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M325.00 523 L330.00 511 H1743.00 L1748.00 523 L1743.00 535 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1036.50" y="529.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<text x="1748.00" y="584.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="end">Tempo (ns)</text>
+<text x="37.00" y="617.00" fill="#24344a" font-family="DejaVu Sans" font-weight="700" font-size="23" text-anchor="start">B · Limpeza atômica de pendências e atribuições após elev_service_done</text>
+<rect x="36" y="652" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="677.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">clk</text>
+<rect x="36" y="690" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="715.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">ext_call_floor</text>
+<rect x="36" y="728" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="753.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">ext_call_valid</text>
+<rect x="36" y="766" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="791.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_pend_up[32:0]</text>
+<rect x="36" y="804" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="829.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_pend_down[32:0]</text>
+<rect x="36" y="842" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="867.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_assign_up[32:0]</text>
+<rect x="36" y="880" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="905.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_assign_down[32:0]</text>
+<rect x="36" y="918" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="943.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">r_cand_floor</text>
+<rect x="36" y="956" width="1712" height="38" fill="#f5f8fb"/>
+<text x="40.00" y="981.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">assign_valid[0:2]</text>
+<rect x="36" y="994" width="1712" height="38" fill="#ffffff"/>
+<text x="40.00" y="1019.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="18" text-anchor="start">elev_service_done[0:2]</text>
+<path d="M396.15 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="396.15" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2910</text>
+<path d="M538.45 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="538.45" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2920</text>
+<path d="M680.75 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="680.75" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2930</text>
+<path d="M823.05 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="823.05" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2940</text>
+<path d="M965.35 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="965.35" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2950</text>
+<path d="M1107.65 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1107.65" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2960</text>
+<path d="M1249.95 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1249.95" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2970</text>
+<path d="M1392.25 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1392.25" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2980</text>
+<path d="M1534.55 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1534.55" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">2990</text>
+<path d="M1676.85 652 V1032" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1676.85" y="1056.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="middle">3000</text>
+<path d="M325 652 V1032 H1748 V652" stroke="#b3c1cf" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M1036.50 645 V1032" stroke="#a74414" stroke-width="1.8" fill="none" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<text x="1044.50" y="639.00" fill="#a74414" font-family="DejaVu Sans" font-weight="700" font-size="17" text-anchor="start">Filas zeradas</text>
+<path d="M325 660 H396.15 V682 H467.30 V660 H538.45 V682 H609.60 V660 H680.75 V682 H751.90 V660 H823.05 V682 H894.20 V660 H965.35 V682 H1036.50 V660 H1107.65 V682 H1178.80 V660 H1249.95 V682 H1321.10 V660 H1392.25 V682 H1463.40 V660 H1534.55 V682 H1605.70 V660 H1676.85 V682 H1748" stroke="#0e5579" stroke-width="2.5" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M325.00 709 L330.00 697 H1743.00 L1748.00 709 L1743.00 721 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1036.50" y="715.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">31</text>
+<path d="M325 758 H1748" stroke="#0e5579" stroke-width="2.5" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M325.00 785 L330.00 773 H604.60 L609.60 785 L604.60 797 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="467.30" y="791.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{3, 18}</text>
+<path d="M609.60 785 L614.60 773 H1173.80 L1178.80 785 L1173.80 797 H614.60 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="894.20" y="791.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{18}</text>
+<path d="M1178.80 785 L1183.80 773 H1743.00 L1748.00 785 L1743.00 797 H1183.80 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1463.40" y="791.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
+<path d="M325.00 823 L330.00 811 H889.20 L894.20 823 L889.20 835 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="609.60" y="829.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9, 24, 31}</text>
+<path d="M894.20 823 L899.20 811 H1458.40 L1463.40 823 L1458.40 835 H899.20 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1178.80" y="829.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{24, 31}</text>
+<path d="M1463.40 823 L1468.40 811 H1743.00 L1748.00 823 L1743.00 835 H1468.40 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1605.70" y="829.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{31}</text>
+<path d="M325.00 861 L330.00 849 H604.60 L609.60 861 L604.60 873 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="467.30" y="867.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{3, 18}</text>
+<path d="M609.60 861 L614.60 849 H1173.80 L1178.80 861 L1173.80 873 H614.60 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="894.20" y="867.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{18}</text>
+<path d="M1178.80 861 L1183.80 849 H1743.00 L1748.00 861 L1743.00 873 H1183.80 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1463.40" y="867.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
+<path d="M325.00 899 L330.00 887 H889.20 L894.20 899 L889.20 911 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="609.60" y="905.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9, 24, 31}</text>
+<path d="M894.20 899 L899.20 887 H1458.40 L1463.40 899 L1458.40 911 H899.20 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1178.80" y="905.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{24, 31}</text>
+<path d="M1463.40 899 L1468.40 887 H1743.00 L1748.00 899 L1743.00 911 H1468.40 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1605.70" y="905.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{31}</text>
+<path d="M325.00 937 L330.00 925 H1743.00 L1748.00 937 L1743.00 949 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1036.50" y="943.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">31</text>
+<path d="M325.00 975 L330.00 963 H1743.00 L1748.00 975 L1743.00 987 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1036.50" y="981.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M325.00 1013 L330.00 1001 H462.30 L467.30 1013 L462.30 1025 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="396.15" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M467.30 1013 L472.30 1001 H604.60 L609.60 1013 L604.60 1025 H472.30 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="538.45" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;100&quot;</text>
+<path d="M609.60 1013 L614.60 1001 H746.90 L751.90 1013 L746.90 1025 H614.60 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="680.75" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M751.90 1013 L756.90 1001 H889.20 L894.20 1013 L889.20 1025 H756.90 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="823.05" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;100&quot;</text>
+<path d="M894.20 1013 L899.20 1001 H1031.50 L1036.50 1013 L1031.50 1025 H899.20 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="965.35" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M1036.50 1013 L1041.50 1001 H1173.80 L1178.80 1013 L1173.80 1025 H1041.50 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1107.65" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;010&quot;</text>
+<path d="M1178.80 1013 L1183.80 1001 H1316.10 L1321.10 1013 L1316.10 1025 H1183.80 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1249.95" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M1321.10 1013 L1326.10 1001 H1458.40 L1463.40 1013 L1458.40 1025 H1326.10 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1392.25" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;001&quot;</text>
+<path d="M1463.40 1013 L1468.40 1001 H1600.70 L1605.70 1013 L1600.70 1025 H1468.40 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1534.55" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;000&quot;</text>
+<path d="M1605.70 1013 L1610.70 1001 H1743.00 L1748.00 1013 L1743.00 1025 H1610.70 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1676.85" y="1019.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">&quot;001&quot;</text>
+<text x="1748.00" y="1074.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="end">Tempo (ns)</text>
+</svg>

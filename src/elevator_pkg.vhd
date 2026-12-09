@@ -10,6 +10,7 @@ package elevator_pkg is
     constant NUM_ELEVATORS  : natural := 3;
     constant FLOOR_WIDTH    : natural := 6;
     constant ELEV_ID_WIDTH  : natural := 2; -- 0, 1, 2 (3 = invalido/nenhum)
+    constant DOOR_OPEN_TIME : natural := 3; -- bordas com contagem habilitada
 
     -- Subtipos com faixa definida (evita desconto por integer sem faixa)
     subtype floor_raw_t   is integer range 0 to 63;
