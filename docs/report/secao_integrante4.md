@@ -47,15 +47,15 @@ Na coluna de resultado, **interrompido na preparação** significa que a execuç
 
 Na rodada integrada, **1 dos 12 cenários passou**. O código passou pela análise e elaboração. No teste unitário, o escalonador passou, o controlador local falhou ao tentar mover uma cabine, e o testbench da PO estava vazio. O teste unitário do escalonador fornece confirmações de atendimento pelo próprio testbench. Na integração essas confirmações dependem do funcionamento da cabine. [Rodada dos testes unitários](../../sim/logs/20261207-234010-612888/resultado.md).
 
-![Pedido local no cenário 2](../../sim/imagens_de_forma_de_onda/20261207-234010-612142/C02.png)
+![Pedido local no cenário 2](figuras/C02.png)
 
 **Figura 2.** Diagnóstico do pedido local para o andar 10. O pulso chega à cabine E0, mas o status de pedido acima permanece em zero, a PC não emite comando de subida e a posição permanece no térreo.
 
-![Registro de uma chamada proibida no térreo no cenário 10](../../sim/imagens_de_forma_de_onda/20261207-234010-612142/C10.png)
+![Registro de uma chamada proibida no térreo no cenário 10](figuras/C10.png)
 
-**Figura 3.** Diagnóstico do limite inferior. O vetor de chamadas de descida registra o andar 0 após o pulso de entrada. A asserção interrompe a simulação em 976 ns. O caso 32↑ e as viagens aos andares extremos serão verificados na rodada que ultrapassar esse ponto.
+**Figura 3.** Diagnóstico do limite inferior. O vetor de chamadas de descida registra o andar 0 após o pulso de entrada. A asserção interrompe a rodada principal em 976 ns. A repetição usada para a figura foi estendida apenas para exibir a transição. O caso 32↑ e as viagens aos andares extremos ainda precisam ser validados na suíte.
 
-![Atribuições na presença de pedidos próximos e da chamada distante no cenário 12](../../sim/imagens_de_forma_de_onda/20261207-234010-612142/C12.png)
+![Atribuições na presença de pedidos próximos e da chamada distante no cenário 12](figuras/C12.png)
 
 **Figura 4.** Atribuições iniciais do cenário 12. A chamada de descida do andar 30 chega a ser atribuída a E0 em 406 ns. O sinal de confirmação de atendimento permanece inativo na janela exibida. A execução atingiu o limite do teste sem registrar a abertura para esse pedido.
 
