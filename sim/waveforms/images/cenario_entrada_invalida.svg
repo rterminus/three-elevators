@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="492" viewBox="0 0 1800 492">
+<rect width="1800" height="492" fill="#ffffff"/>
+<text x="36.00" y="47.00" fill="#24344a" font-family="DejaVu Sans" font-weight="700" font-size="32" text-anchor="start">Rejeição de chamada externa fora do intervalo [0, 32]</text>
+<text x="37.00" y="78.00" fill="#506176" font-family="DejaVu Sans" font-weight="400" font-size="17" text-anchor="start">tb_global_scheduler.dut · Vetores de 33 bits exibidos como conjuntos de andares</text>
+<text x="37.00" y="133.00" fill="#24344a" font-family="DejaVu Sans" font-weight="700" font-size="22" text-anchor="start">A · Chamada no andar 45 aciona invalid_call_err sem alterar filas</text>
+<rect x="36" y="170" width="1712" height="40" fill="#f5f8fb"/>
+<text x="40.00" y="196.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="16" text-anchor="start">clk</text>
+<rect x="36" y="210" width="1712" height="40" fill="#ffffff"/>
+<text x="40.00" y="236.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="16" text-anchor="start">ext_call_floor</text>
+<rect x="36" y="250" width="1712" height="40" fill="#f5f8fb"/>
+<text x="40.00" y="276.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="16" text-anchor="start">ext_call_valid</text>
+<rect x="36" y="290" width="1712" height="40" fill="#ffffff"/>
+<text x="40.00" y="316.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="16" text-anchor="start">invalid_call_err</text>
+<rect x="36" y="330" width="1712" height="40" fill="#f5f8fb"/>
+<text x="40.00" y="356.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="16" text-anchor="start">r_pend_up[32:0]</text>
+<rect x="36" y="370" width="1712" height="40" fill="#ffffff"/>
+<text x="40.00" y="396.00" fill="#24344a" font-family="DejaVu Sans Mono" font-weight="400" font-size="16" text-anchor="start">r_pend_down[32:0]</text>
+<path d="M315.00 170 V410" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="315.00" y="435.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="15" text-anchor="middle">3015</text>
+<path d="M656.19 170 V410" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="656.19" y="435.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="15" text-anchor="middle">3020</text>
+<path d="M997.38 170 V410" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="997.38" y="435.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="15" text-anchor="middle">3025</text>
+<path d="M1338.57 170 V410" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1338.57" y="435.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="15" text-anchor="middle">3030</text>
+<path d="M1679.76 170 V410" stroke="#d4dde7" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1679.76" y="435.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="15" text-anchor="middle">3035</text>
+<path d="M315 170 V410 H1748 V170" stroke="#b3c1cf" stroke-width="1" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M1679.76 163 V410" stroke="#a74414" stroke-width="1.6" fill="none" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<text x="1672.76" y="157.00" fill="#a74414" font-family="DejaVu Sans" font-weight="700" font-size="16" text-anchor="end">Erro registrado</text>
+<path d="M315 179 H656.19 V201 H997.38 V179 H1338.57 V201 H1679.76 V179 H1748" stroke="#0e5579" stroke-width="2.4" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M315.00 230 L320.00 218 H992.38 L997.38 230 L992.38 242 H320.00 Z" stroke="#136559" stroke-width="1.4" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="656.19" y="235.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="15" text-anchor="middle">31</text>
+<path d="M997.38 230 L1002.38 218 H1743.00 L1748.00 230 L1743.00 242 H1002.38 Z" stroke="#136559" stroke-width="1.4" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1372.69" y="235.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="15" text-anchor="middle">45</text>
+<path d="M315 281 H997.38 V259 H1748" stroke="#0e5579" stroke-width="2.4" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M315 321 H1679.76 V299 H1748" stroke="#0e5579" stroke-width="2.4" fill="none" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M315.00 350 L320.00 338 H1743.00 L1748.00 350 L1743.00 362 H320.00 Z" stroke="#136559" stroke-width="1.4" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1031.50" y="355.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="15" text-anchor="middle">∅</text>
+<path d="M315.00 390 L320.00 378 H1743.00 L1748.00 390 L1743.00 402 H320.00 Z" stroke="#136559" stroke-width="1.4" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="1031.50" y="395.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="15" text-anchor="middle">∅</text>
+<text x="1748.00" y="454.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="end">Tempo (ns)</text>
+</svg>
