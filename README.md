@@ -15,6 +15,16 @@ O Makefile oferece os atalhos make analyze, make test, make test CASE=8 e make t
 
 Veja [os comandos de simulação e captura](sim/scripts_de_simulacao.txt) e [a seção de integração e verificação para o relatório](docs/report/secao_integrante4.md).
 
+## Relatório em Typst
+
+O [arquivo principal](docs/report/main.typ) usa o modelo IEEE do relatório anterior. Execute o comando abaixo a partir da raiz do repositório. Para reproduzir a tipografia do modelo, instale as fontes TeX Gyre Termes e TeX Gyre Cursor ou forneça a pasta das fontes com `--font-path`.
+
+~~~sh
+typst compile --root . docs/report/main.typ relatorio-rascunho.pdf
+~~~
+
+O fonte inclui os resultados da primeira rodada integrada e indica onde inserir as seções dos integrantes 1, 2 e 3. O PDF de entrega será gerado depois da consolidação das seções e da validação final.
+
 ## Contrato do Controlador Local e PC (Integrante 2)
 
 > **Situação na Etapa 3:** as interfaces de `elevator_control_unit` e `elevator_controller` estão congeladas, e a `architecture rtl` da PC (`src/elevator_control_unit.vhd`) está implementada e validada em simulação. A validação usou o testbench `tb/tb_elevator_controller.vhd` com um modelo de referência da PO no lugar do stub (o modelo não faz parte do repositório). A simulação completa com os arquivos reais aguarda a implementação da PO (`src/elevator_datapath.vhd`, Integrante 1).

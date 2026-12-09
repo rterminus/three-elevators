@@ -26,16 +26,22 @@ Saídas
   sim/waveforms/<execução>/C01.vcd     sinais compatíveis com VCD, para as figuras
 
 Figuras para o relatório
-  Instale Pillow apenas no Python que for usado para gerar as figuras.
-  python -m pip install Pillow
-  python sim/capture.py sim/waveforms/<execução>/C02.vcd --scenario 2
-  python sim/capture.py sim/waveforms/<execução>/C06.vcd --scenario 6
-  python sim/capture.py sim/waveforms/<execução>/C08.vcd --scenario 8
+  Use GTKWave 3 com suporte a Tcl, Ghostscript e Pillow (python -m pip install Pillow).
+  A exportação abre o GHW no GTKWave, gera um PostScript e converte em PNG.
+  Informe os executáveis com --gtkwave e --ghostscript se estiverem fora do PATH.
 
-O script grava em sim/imagens_de_forma_de_onda/<execução>. Também aceita os
-cenários 10 e 12 para diagnóstico. Use --from-ns e --to-ns para destacar a
-janela relevante. As capturas de um cenário reprovado devem ser identificadas
-como diagnóstico.
+  python sim/exportar_capturas.py sim/waveforms/<execução>/C02.ghw --scenario 2 --from-ns 30 --to-ns 175 --output docs/report/figuras/C02.png
+
+O exemplo reproduz a janela da rodada preliminar. Selecione os tempos do
+trecho relevante na rodada que for usar. O exportador aceita os cenários
+2, 6, 8, 10 e 12. Identifique as figuras de cenários reprovados como
+diagnóstico. O renderizador VCD sim/capture.py continua disponível para
+diagnóstico rápido e aceita os mesmos números de cenário.
+
+Para o recorte preliminar do cenário 10, a asserção interrompeu a rodada
+principal em 976 ns. Para registrar a transição no GHW, o mesmo testbench
+foi executado até 990 ns com --assert-level=none --stop-time=990ns.
+Só a captura de diagnóstico usa essa execução estendida.
 
 Antes de entregar, copie as fontes, testbenches e scripts para uma pasta
 limpa, rode analyze e test, e inclua os logs e as ondas da rodada aprovada no
