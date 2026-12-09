@@ -126,25 +126,16 @@ begin
       r_invalid_err <= '0';
 
       -- clear serviced calls
+      -- matches elevator's assigned floor/dir, even if serviced_dir is IDLE or opposite
       for e in 0 to NUM_ELEVATORS - 1 loop
 
         if (elev_service_done(e) = '1') then
-          if ((elev_serviced_dir(e) = DIR_UP) and (v_assign_up(elev_serviced_flr(e)) = '1')) then
-            v_pend_up(elev_serviced_flr(e))   := '0';
-            v_assign_up(elev_serviced_flr(e)) := '0';
-            r_age_up(elev_serviced_flr(e))    <= 0;
-          elsif ((elev_serviced_dir(e) = DIR_DOWN) and (v_assign_down(elev_serviced_flr(e)) = '1')) then
-            v_pend_down(elev_serviced_flr(e))   := '0';
-            v_assign_down(elev_serviced_flr(e)) := '0';
-            r_age_down(elev_serviced_flr(e))    <= 0;
-          else
-            -- fallback when elevator arrived from opposite direction or is already DIR_IDLE
-            if (v_assign_up(elev_serviced_flr(e)) = '1') then
+          if (elev_serviced_flr(e) = r_assign_floor(e)) then
+            if ((r_assign_dir(e) = DIR_UP) and (v_assign_up(elev_serviced_flr(e)) = '1')) then
               v_pend_up(elev_serviced_flr(e))   := '0';
               v_assign_up(elev_serviced_flr(e)) := '0';
               r_age_up(elev_serviced_flr(e))    <= 0;
-            end if;
-            if (v_assign_down(elev_serviced_flr(e)) = '1') then
+            elsif ((r_assign_dir(e) = DIR_DOWN) and (v_assign_down(elev_serviced_flr(e)) = '1')) then
               v_pend_down(elev_serviced_flr(e))   := '0';
               v_assign_down(elev_serviced_flr(e)) := '0';
               r_age_down(elev_serviced_flr(e))    <= 0;
