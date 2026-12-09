@@ -41,6 +41,7 @@ architecture rtl of global_scheduler is
   constant cost_inf      : natural := 255; -- unavailable elevator
 
   -- defined range subtypes
+
   subtype age_t is integer range 0 to max_age;
 
   subtype cost_t is integer range 0 to cost_inf;
@@ -50,6 +51,7 @@ architecture rtl of global_scheduler is
   type cost_array_t is array(0 to NUM_ELEVATORS - 1) of cost_t;
 
   -- PC FSM states
+
   type sched_state_t is (
     st_idle,
     st_scan,
@@ -127,14 +129,26 @@ begin
       for e in 0 to NUM_ELEVATORS - 1 loop
 
         if (elev_service_done(e) = '1') then
-          if (elev_serviced_dir(e) = DIR_UP) then
+          if ((elev_serviced_dir(e) = DIR_UP) and (v_assign_up(elev_serviced_flr(e)) = '1')) then
             v_pend_up(elev_serviced_flr(e))   := '0';
             v_assign_up(elev_serviced_flr(e)) := '0';
             r_age_up(elev_serviced_flr(e))    <= 0;
-          elsif (elev_serviced_dir(e) = DIR_DOWN) then
+          elsif ((elev_serviced_dir(e) = DIR_DOWN) and (v_assign_down(elev_serviced_flr(e)) = '1')) then
             v_pend_down(elev_serviced_flr(e))   := '0';
             v_assign_down(elev_serviced_flr(e)) := '0';
             r_age_down(elev_serviced_flr(e))    <= 0;
+          else
+            -- fallback when elevator arrived from opposite direction or is already DIR_IDLE
+            if (v_assign_up(elev_serviced_flr(e)) = '1') then
+              v_pend_up(elev_serviced_flr(e))   := '0';
+              v_assign_up(elev_serviced_flr(e)) := '0';
+              r_age_up(elev_serviced_flr(e))    <= 0;
+            end if;
+            if (v_assign_down(elev_serviced_flr(e)) = '1') then
+              v_pend_down(elev_serviced_flr(e))   := '0';
+              v_assign_down(elev_serviced_flr(e)) := '0';
+              r_age_down(elev_serviced_flr(e))    <= 0;
+            end if;
           end if;
         end if;
 
@@ -142,7 +156,10 @@ begin
 
       -- register new hall call
       if (ext_call_valid = '1') then
-        if is_valid_floor(ext_call_floor) then
+        if (is_valid_floor(ext_call_floor) and
+            not ((ext_call_floor = MIN_FLOOR) and (ext_call_dir = DIR_DOWN)) and
+            not ((ext_call_floor = MAX_FLOOR) and (ext_call_dir = DIR_UP)) and
+            (ext_call_dir /= DIR_IDLE)) then
           if (ext_call_dir = DIR_UP) then
             v_pend_up(ext_call_floor) := '1';
           elsif (ext_call_dir = DIR_DOWN) then
@@ -285,9 +302,9 @@ begin
       else
         v_dist := abs(elev_floor(e) - r_cand_floor);
 
-        if (elev_dir(e) = DIR_IDLE) or
-           ((elev_dir(e) = DIR_UP) and (r_cand_dir = DIR_UP) and (elev_floor(e) <= r_cand_floor)) or
-           ((elev_dir(e) = DIR_DOWN) and (r_cand_dir = DIR_DOWN) and (elev_floor(e) >= r_cand_floor)) then
+        if ((elev_dir(e) = DIR_IDLE) or
+            ((elev_dir(e) = DIR_UP) and (r_cand_dir = DIR_UP) and (elev_floor(e) <= r_cand_floor)) or
+            ((elev_dir(e) = DIR_DOWN) and (r_cand_dir = DIR_DOWN) and (elev_floor(e) >= r_cand_floor))) then
           v_cost_tmp := v_dist;
         else
           v_cost_tmp := v_dist + wrong_dir_pen;
