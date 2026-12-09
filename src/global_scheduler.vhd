@@ -50,6 +50,8 @@ architecture rtl of global_scheduler is
 
   type cost_array_t is array(0 to NUM_ELEVATORS - 1) of cost_t;
 
+  type elev_req_array_t is array(0 to NUM_ELEVATORS - 1) of request_vector_t;
+
   -- PC FSM states
 
   type sched_state_t is (
@@ -60,10 +62,12 @@ architecture rtl of global_scheduler is
   );
 
   -- PO signals: lifecycle states
-  signal r_pend_up     : request_vector_t;
-  signal r_pend_down   : request_vector_t;
-  signal r_assign_up   : request_vector_t;
-  signal r_assign_down : request_vector_t;
+  signal r_pend_up          : request_vector_t;
+  signal r_pend_down        : request_vector_t;
+  signal r_assign_up        : request_vector_t;
+  signal r_assign_down      : request_vector_t;
+  signal r_elev_assign_up   : elev_req_array_t;
+  signal r_elev_assign_down : elev_req_array_t;
 
   -- anti-starvation counters
   signal r_age_up   : age_array_t;
@@ -103,42 +107,61 @@ begin
   -- PO: request lifecycle and age counters
   p_po_requests : process (clk, reset) is
 
-    variable v_pend_up     : request_vector_t;
-    variable v_pend_down   : request_vector_t;
-    variable v_assign_up   : request_vector_t;
-    variable v_assign_down : request_vector_t;
+    variable v_pend_up          : request_vector_t;
+    variable v_pend_down        : request_vector_t;
+    variable v_assign_up        : request_vector_t;
+    variable v_assign_down      : request_vector_t;
+    variable v_elev_assign_up   : elev_req_array_t;
+    variable v_elev_assign_down : elev_req_array_t;
+    variable v_flr              : floor_valid_t;
 
   begin
 
     if (reset = '1') then
-      r_pend_up     <= (others => '0');
-      r_pend_down   <= (others => '0');
-      r_assign_up   <= (others => '0');
-      r_assign_down <= (others => '0');
-      r_age_up      <= (others => 0);
-      r_age_down    <= (others => 0);
-      r_invalid_err <= '0';
+      r_pend_up          <= (others => '0');
+      r_pend_down        <= (others => '0');
+      r_assign_up        <= (others => '0');
+      r_assign_down      <= (others => '0');
+      r_elev_assign_up   <= (others => (others => '0'));
+      r_elev_assign_down <= (others => (others => '0'));
+      r_age_up           <= (others => 0);
+      r_age_down         <= (others => 0);
+      r_invalid_err      <= '0';
     elsif rising_edge(clk) then
-      v_pend_up     := r_pend_up;
-      v_pend_down   := r_pend_down;
-      v_assign_up   := r_assign_up;
-      v_assign_down := r_assign_down;
-      r_invalid_err <= '0';
+      v_pend_up          := r_pend_up;
+      v_pend_down        := r_pend_down;
+      v_assign_up        := r_assign_up;
+      v_assign_down      := r_assign_down;
+      v_elev_assign_up   := r_elev_assign_up;
+      v_elev_assign_down := r_elev_assign_down;
+      r_invalid_err      <= '0';
 
-      -- clear serviced calls
-      -- matches elevator's assigned floor/dir, even if serviced_dir is IDLE or opposite
+      -- clear serviced calls owned by elevator e at serviced floor
       for e in 0 to NUM_ELEVATORS - 1 loop
 
         if (elev_service_done(e) = '1') then
-          if (elev_serviced_flr(e) = r_assign_floor(e)) then
-            if ((r_assign_dir(e) = DIR_UP) and (v_assign_up(elev_serviced_flr(e)) = '1')) then
-              v_pend_up(elev_serviced_flr(e))   := '0';
-              v_assign_up(elev_serviced_flr(e)) := '0';
-              r_age_up(elev_serviced_flr(e))    <= 0;
-            elsif ((r_assign_dir(e) = DIR_DOWN) and (v_assign_down(elev_serviced_flr(e)) = '1')) then
-              v_pend_down(elev_serviced_flr(e))   := '0';
-              v_assign_down(elev_serviced_flr(e)) := '0';
-              r_age_down(elev_serviced_flr(e))    <= 0;
+          v_flr := elev_serviced_flr(e);
+          if ((v_elev_assign_up(e)(v_flr) = '1') and (v_elev_assign_down(e)(v_flr) = '0')) then
+            v_pend_up(v_flr)           := '0';
+            v_assign_up(v_flr)         := '0';
+            v_elev_assign_up(e)(v_flr) := '0';
+            r_age_up(v_flr)            <= 0;
+          elsif ((v_elev_assign_down(e)(v_flr) = '1') and (v_elev_assign_up(e)(v_flr) = '0')) then
+            v_pend_down(v_flr)           := '0';
+            v_assign_down(v_flr)         := '0';
+            v_elev_assign_down(e)(v_flr) := '0';
+            r_age_down(v_flr)            <= 0;
+          elsif ((v_elev_assign_up(e)(v_flr) = '1') and (v_elev_assign_down(e)(v_flr) = '1')) then
+            if (elev_serviced_dir(e) = DIR_DOWN) then
+              v_pend_down(v_flr)           := '0';
+              v_assign_down(v_flr)         := '0';
+              v_elev_assign_down(e)(v_flr) := '0';
+              r_age_down(v_flr)            <= 0;
+            else
+              v_pend_up(v_flr)           := '0';
+              v_assign_up(v_flr)         := '0';
+              v_elev_assign_up(e)(v_flr) := '0';
+              r_age_up(v_flr)            <= 0;
             end if;
           end if;
         end if;
@@ -161,14 +184,16 @@ begin
         end if;
       end if;
 
-      -- lock assigned call to prevent duplicate dispatch
+      -- lock assigned call to prevent duplicate dispatch and record owner elevator
       if ((cmd_commit_assign = '1') and (w_has_eligible = '1')) then
         if (r_cand_dir = DIR_UP) then
-          v_assign_up(r_cand_floor) := '1';
-          r_age_up(r_cand_floor)    <= 0;
+          v_assign_up(r_cand_floor)                   := '1';
+          v_elev_assign_up(w_best_elev)(r_cand_floor) := '1';
+          r_age_up(r_cand_floor)                      <= 0;
         elsif (r_cand_dir = DIR_DOWN) then
-          v_assign_down(r_cand_floor) := '1';
-          r_age_down(r_cand_floor)    <= 0;
+          v_assign_down(r_cand_floor)                   := '1';
+          v_elev_assign_down(w_best_elev)(r_cand_floor) := '1';
+          r_age_down(r_cand_floor)                      <= 0;
         end if;
       end if;
 
@@ -193,10 +218,12 @@ begin
 
       end if;
 
-      r_pend_up     <= v_pend_up;
-      r_pend_down   <= v_pend_down;
-      r_assign_up   <= v_assign_up;
-      r_assign_down <= v_assign_down;
+      r_pend_up          <= v_pend_up;
+      r_pend_down        <= v_pend_down;
+      r_assign_up        <= v_assign_up;
+      r_assign_down      <= v_assign_down;
+      r_elev_assign_up   <= v_elev_assign_up;
+      r_elev_assign_down <= v_elev_assign_down;
     end if;
 
   end process p_po_requests;
