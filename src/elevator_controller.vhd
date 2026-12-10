@@ -38,6 +38,7 @@ architecture structural of elevator_controller is
     signal s_has_req_above   : std_logic;
     signal s_has_req_below   : std_logic;
     signal s_door_timer_done : std_logic;
+    signal s_ext_assign_valid : std_logic;
 
     signal s_cmd_inc_floor    : std_logic;
     signal s_cmd_dec_floor    : std_logic;
@@ -47,15 +48,22 @@ architecture structural of elevator_controller is
     signal s_cmd_door_cnt_rst : std_logic;
     signal s_cmd_door_cnt_en  : std_logic;
 begin
+    -- O escalonador já é dono da atribuição em trânsito. Se a porta está
+    -- confirmando esse andar nesta borda, o escalonador a baixa agora.
+    s_ext_assign_valid <= '0' when s_cmd_clear_floor = '1'
+                                  and ext_assign_floor = s_current_floor
+                          else ext_assign_valid;
+
     u_datapath : entity work.elevator_datapath
         port map (
             clk               => clk,
             reset             => reset,
+            out_of_service    => out_of_service,
             local_req_floor   => local_req_floor,
             local_req_valid   => local_req_valid,
             ext_assign_floor  => ext_assign_floor,
             ext_assign_dir    => ext_assign_dir,
-            ext_assign_valid  => ext_assign_valid,
+            ext_assign_valid  => s_ext_assign_valid,
             cmd_inc_floor     => s_cmd_inc_floor,
             cmd_dec_floor     => s_cmd_dec_floor,
             cmd_set_dir       => s_cmd_set_dir,

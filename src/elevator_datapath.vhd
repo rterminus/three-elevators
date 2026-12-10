@@ -32,7 +32,10 @@ entity elevator_datapath is
         has_req_above     : out std_logic;
         has_req_below     : out std_logic;
         door_timer_done   : out std_logic;
-        invalid_floor_err : out std_logic
+        invalid_floor_err : out std_logic;
+
+        -- Na borda de entrada em manutenção, descarta só atribuições externas.
+        out_of_service    : in  std_logic := '0'
     );
 end entity elevator_datapath;
 
@@ -71,12 +74,8 @@ begin
                     r_dir <= cmd_set_dir;
                 end if;
 
-                -- Limpa os pedidos do andar atendido. A confirmação externa
-                -- por direção ainda depende do alinhamento entre PC e escalonador.
-                if cmd_clear_floor = '1' then
-                    r_local_req(r_floor)    <= '0';
-                    r_ext_up_req(r_floor)   <= '0';
-                    r_ext_down_req(r_floor) <= '0';
+                if cmd_clear_floor = '1' and out_of_service = '0' then
+                    r_local_req(r_floor) <= '0';
                 end if;
 
                 -- As inclusões vêm depois da limpeza para preservar pedidos novos
@@ -90,11 +89,22 @@ begin
                     end if;
                 end if;
 
-                if ext_assign_valid = '1' then
-                    if ext_assign_dir = DIR_UP and ext_assign_floor < MAX_FLOOR then
-                        r_ext_up_req(ext_assign_floor) <= '1';
-                    elsif ext_assign_dir = DIR_DOWN and ext_assign_floor > MIN_FLOOR then
-                        r_ext_down_req(ext_assign_floor) <= '1';
+                -- A manutenção prevalece sobre a limpeza por andar e sobre
+                -- atribuições em trânsito. Os pedidos locais ficam preservados.
+                if out_of_service = '1' then
+                    r_ext_up_req   <= (others => '0');
+                    r_ext_down_req <= (others => '0');
+                else
+                    if cmd_clear_floor = '1' then
+                        r_ext_up_req(r_floor)   <= '0';
+                        r_ext_down_req(r_floor) <= '0';
+                    end if;
+                    if ext_assign_valid = '1' then
+                        if ext_assign_dir = DIR_UP and ext_assign_floor < MAX_FLOOR then
+                            r_ext_up_req(ext_assign_floor) <= '1';
+                        elsif ext_assign_dir = DIR_DOWN and ext_assign_floor > MIN_FLOOR then
+                            r_ext_down_req(ext_assign_floor) <= '1';
+                        end if;
                     end if;
                 end if;
 

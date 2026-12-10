@@ -84,6 +84,7 @@ begin
             clk               => clk,
             reset             => reset,
             start             => start,
+            out_of_service    => out_of_service,
             ext_call_floor    => ext_call_floor,
             ext_call_dir      => ext_call_dir,
             ext_call_valid    => ext_call_valid,

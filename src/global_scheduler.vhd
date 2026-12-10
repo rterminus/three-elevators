@@ -28,7 +28,10 @@ entity global_scheduler is
     pending_up_vec   : out   request_vector_t;
     pending_down_vec : out   request_vector_t;
     invalid_call_err : out   std_logic;
-    done             : out   std_logic
+    done             : out   std_logic;
+
+    -- Raw maintenance input blocks dispatch before the local FSM changes state.
+    out_of_service   : in    std_logic_vector(0 to NUM_ELEVATORS - 1) := (others => '0')
   );
 end entity global_scheduler;
 
@@ -138,7 +141,7 @@ begin
       -- (clears both UP and DOWN independently if e owned opposite calls at the same floor)
       for e in 0 to NUM_ELEVATORS - 1 loop
 
-        if (elev_service_done(e) = '1') then
+        if (elev_service_done(e) = '1' and out_of_service(e) = '0') then
           v_flr := elev_serviced_flr(e);
           if (v_elev_assign_up(e)(v_flr) = '1') then
             v_pend_up(v_flr)           := '0';
@@ -156,10 +159,11 @@ begin
 
       end loop;
 
-      -- release pending calls assigned to an elevator that entered maintenance (ST_OUT_OF_SERVICE)
+      -- Release ownership on the same edge that clears the cabin's external
+      -- requests. The pending bits survive and can be dispatched again.
       for e in 0 to NUM_ELEVATORS - 1 loop
 
-        if (elev_state(e) = ST_OUT_OF_SERVICE) then
+        if (out_of_service(e) = '1' or elev_state(e) = ST_OUT_OF_SERVICE) then
           for f in MIN_FLOOR to MAX_FLOOR loop
 
             if (v_elev_assign_up(e)(f) = '1') then
@@ -308,7 +312,8 @@ begin
   end process p_po_cand_reg;
 
   -- PO: cost evaluation and comparator (OOS block + E0 < E1 < E2 tie-break)
-  p_po_cost_eval : process (elev_floor, elev_dir, elev_state, r_cand_floor, r_cand_dir) is
+  p_po_cost_eval : process (elev_floor, elev_dir, elev_state, out_of_service,
+                            r_cand_floor, r_cand_dir) is
 
     variable v_dist      : integer range 0 to MAX_FLOOR;
     variable v_cost_tmp  : cost_t;
@@ -324,10 +329,15 @@ begin
 
     for e in 0 to NUM_ELEVATORS - 1 loop
 
-      if (elev_state(e) = ST_OUT_OF_SERVICE) then
+      if (out_of_service(e) = '1' or elev_state(e) = ST_OUT_OF_SERVICE) then
         v_cost_tmp := cost_inf;
       else
-        v_dist := abs(elev_floor(e) - r_cand_floor);
+        -- Equivalent to absolute distance, with nonnegative subtraction.
+        if (elev_floor(e) >= r_cand_floor) then
+          v_dist := elev_floor(e) - r_cand_floor;
+        else
+          v_dist := r_cand_floor - elev_floor(e);
+        end if;
 
         if ((elev_dir(e) = DIR_IDLE) or
             ((elev_dir(e) = DIR_UP) and (r_cand_dir = DIR_UP) and (elev_floor(e) <= r_cand_floor)) or
