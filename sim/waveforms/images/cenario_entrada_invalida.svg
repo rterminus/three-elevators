@@ -38,6 +38,6 @@
 <path d="M325.00 333 L330.00 321 H1743.00 L1748.00 333 L1743.00 345 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
 <text x="1036.50" y="339.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
 <path d="M325.00 371 L330.00 359 H1743.00 L1748.00 371 L1743.00 383 H330.00 Z" stroke="#136559" stroke-width="1.5" fill="#e3f3ee" stroke-dasharray="" stroke-linejoin="round"/>
-<text x="1036.50" y="377.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">{9, 24}</text>
+<text x="1036.50" y="377.00" fill="#124d45" font-family="DejaVu Sans Mono" font-weight="700" font-size="17" text-anchor="middle">∅</text>
 <text x="1748.00" y="432.00" fill="#24344a" font-family="DejaVu Sans" font-weight="400" font-size="16" text-anchor="end">Tempo (ns)</text>
 </svg>
