@@ -15,6 +15,26 @@ O Makefile oferece os atalhos make analyze, make test, make test CASE=8 e make t
 
 Veja [os comandos de simulação e captura](sim/scripts_de_simulacao.txt) e [a seção de integração e verificação para o relatório](docs/report/secao_integrante4.md).
 
+### Atribuições externas durante a manutenção
+
+`building_controller.out_of_service(i)` chega à PC, à PO e ao escalonador.
+Na borda que amostra a manutenção, a PO limpa seus dois vetores externos e
+ignora qualquer atribuição em trânsito. O escalonador torna a cabine
+inelegível e libera suas atribuições, mantendo os pedidos de hall pendentes
+para novo despacho. A limpeza não altera `r_local_req`, que continua
+aceitando pedidos locais. O reset global tem prioridade sobre a manutenção.
+
+Em operação, uma atribuição em trânsito para o andar cuja abertura é
+confirmada na mesma borda já conta como atendida no escalonador. O controlador
+local impede que esse pulso volte a registrar o pedido na PO. Os demais
+pedidos simultâneos continuam sendo registrados normalmente.
+
+`elevator_datapath` e `global_scheduler` têm a entrada `out_of_service` com
+valor padrão inativo. As portas públicas do prédio e do controlador local
+mantêm suas interfaces. Além da rajada original, o cenário C08 verifica a
+reatribuição, o retorno antes e depois do atendimento, a concorrência com o
+despacho e os dois sentidos de uma chamada no mesmo andar.
+
 ## Relatório em Typst
 
 O [arquivo principal](docs/report/main.typ) usa o modelo IEEE do relatório anterior. Execute o comando abaixo a partir da raiz do repositório. Para reproduzir a tipografia do modelo, instale as fontes TeX Gyre Termes e TeX Gyre Cursor ou forneça a pasta das fontes com `--font-path`.
