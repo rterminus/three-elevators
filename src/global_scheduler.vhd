@@ -41,7 +41,6 @@ architecture rtl of global_scheduler is
   constant cost_inf      : natural := 255; -- unavailable elevator
 
   -- defined range subtypes
-
   subtype age_t is integer range 0 to max_age;
 
   subtype cost_t is integer range 0 to cost_inf;
@@ -53,7 +52,6 @@ architecture rtl of global_scheduler is
   type elev_req_array_t is array(0 to NUM_ELEVATORS - 1) of request_vector_t;
 
   -- PC FSM states
-
   type sched_state_t is (
     st_idle,
     st_scan,
@@ -137,33 +135,44 @@ begin
       r_invalid_err      <= '0';
 
       -- clear serviced calls owned by elevator e at serviced floor
+      -- (clears both UP and DOWN independently if e owned opposite calls at the same floor)
       for e in 0 to NUM_ELEVATORS - 1 loop
 
         if (elev_service_done(e) = '1') then
           v_flr := elev_serviced_flr(e);
-          if ((v_elev_assign_up(e)(v_flr) = '1') and (v_elev_assign_down(e)(v_flr) = '0')) then
+          if (v_elev_assign_up(e)(v_flr) = '1') then
             v_pend_up(v_flr)           := '0';
             v_assign_up(v_flr)         := '0';
             v_elev_assign_up(e)(v_flr) := '0';
             r_age_up(v_flr)            <= 0;
-          elsif ((v_elev_assign_down(e)(v_flr) = '1') and (v_elev_assign_up(e)(v_flr) = '0')) then
+          end if;
+          if (v_elev_assign_down(e)(v_flr) = '1') then
             v_pend_down(v_flr)           := '0';
             v_assign_down(v_flr)         := '0';
             v_elev_assign_down(e)(v_flr) := '0';
             r_age_down(v_flr)            <= 0;
-          elsif ((v_elev_assign_up(e)(v_flr) = '1') and (v_elev_assign_down(e)(v_flr) = '1')) then
-            if (elev_serviced_dir(e) = DIR_DOWN) then
-              v_pend_down(v_flr)           := '0';
-              v_assign_down(v_flr)         := '0';
-              v_elev_assign_down(e)(v_flr) := '0';
-              r_age_down(v_flr)            <= 0;
-            else
-              v_pend_up(v_flr)           := '0';
-              v_assign_up(v_flr)         := '0';
-              v_elev_assign_up(e)(v_flr) := '0';
-              r_age_up(v_flr)            <= 0;
-            end if;
           end if;
+        end if;
+
+      end loop;
+
+      -- release pending calls assigned to an elevator that entered maintenance (ST_OUT_OF_SERVICE)
+      for e in 0 to NUM_ELEVATORS - 1 loop
+
+        if (elev_state(e) = ST_OUT_OF_SERVICE) then
+          for f in MIN_FLOOR to MAX_FLOOR loop
+
+            if (v_elev_assign_up(e)(f) = '1') then
+              v_elev_assign_up(e)(f) := '0';
+              v_assign_up(f)         := '0';
+            end if;
+
+            if (v_elev_assign_down(e)(f) = '1') then
+              v_elev_assign_down(e)(f) := '0';
+              v_assign_down(f)         := '0';
+            end if;
+
+          end loop;
         end if;
 
       end loop;

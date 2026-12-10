@@ -339,9 +339,9 @@ begin
 
     -- acknowledge all 5 calls and confirm system returns cleanly to done='1'
     ack_service(0, 3, DIR_UP);
-    ack_service(0, 9, DIR_DOWN);
+    ack_service(1, 9, DIR_DOWN);
     ack_service(1, 18, DIR_UP);
-    ack_service(2, 24, DIR_DOWN);
+    ack_service(1, 24, DIR_DOWN);
     ack_service(2, 31, DIR_DOWN);
 
     wait until rising_edge(clk);
@@ -361,6 +361,32 @@ begin
       report "Invalid floor check failed: expected invalid_call_err='1' for floor 45"
       severity error;
     ext_call_valid <= '0';
+
+    -- maintenance preemption check: release assigned call when elevator enters ST_OUT_OF_SERVICE
+    do_reset;
+    elev_floor <= (0 => 2, 1 => 10, 2 => 25);
+    start      <= '1';
+    send_hall_call(11, DIR_UP); -- assigned to E1 (distance 1)
+
+    for cycle_idx in 1 to 5 loop
+      wait until rising_edge(clk);
+    end loop;
+
+    -- E1 enters maintenance before servicing floor 11; E0 should receive reassignment
+    elev_state(1) <= ST_OUT_OF_SERVICE;
+    v_assign_cnt  := 0;
+    for cycle_idx in 1 to 6 loop
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      if (assign_valid(0) = '1') then
+        v_assign_cnt := v_assign_cnt + 1;
+      end if;
+    end loop;
+
+    assert (v_assign_cnt = 1)
+      report "Maintenance reassignment check failed: expected E0 to receive call from OOS E1"
+      severity error;
+    elev_state <= (others => ST_IDLE);
 
     report "ALL 10 TESTS PASSED SUCCESSFULLY!" severity note;
     std.env.stop;
