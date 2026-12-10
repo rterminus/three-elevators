@@ -181,6 +181,17 @@ begin
             end loop;
             open_count <= open_count + groups;
 
+            -- A manutenção devolve a chamada à fila, sem concluir o atendimento.
+            for sense in hall_direction_t loop
+                for f in floor_valid_t loop
+                    if owners(sense, f) /= NO_OWNER then
+                        if out_of_service(owners(sense, f)) = '1' then
+                            owners(sense, f) := NO_OWNER;
+                        end if;
+                    end if;
+                end loop;
+            end loop;
+
             if local_req_valid = '1' and local_req_elev <= elevator_index_t'high
                 and is_valid_floor(local_req_floor) then
                 cabin_pending(local_req_elev, local_req_floor) := true;
@@ -222,7 +233,7 @@ begin
                     assert outstanding(dir, floor) and owners(dir, floor) = NO_OWNER
                         report "Atribuicao sem chamada pendente ou duplicada: " & call_name(floor, dir)
                         severity failure;
-                    assert before_state(e) /= ST_OUT_OF_SERVICE
+                    assert before_state(e) /= ST_OUT_OF_SERVICE and out_of_service(e) = '0'
                         report "Chamada atribuida a elevador em manutencao" severity failure;
                     owners(dir, floor) := e;
                     last_owner(dir, floor) <= e;
@@ -366,6 +377,64 @@ begin
                 " deveria atender uma unica vez no andar " & floor_valid_t'image(floor) severity failure;
         end procedure;
 
+        procedure check_maintenance(return_early : boolean) is
+        begin
+            reset_building;
+            out_of_service <= "011";
+            start <= '1';
+            hall(12, HALL_UP);
+            wait_position(0, 1, ST_MOVING_UP);
+            assert last_owner(HALL_UP, 12) = 0 severity failure;
+            cabin(0, 20);
+            if not return_early then
+                -- Interrompe a abertura antes da borda de confirmação.
+                wait_position(0, 12, ST_DOOR_OPENING);
+            end if;
+            out_of_service <= "101";
+            wait_position(1, 1, ST_MOVING_UP);
+            assert pending_calls(HALL_UP, 12) and last_owner(HALL_UP, 12) = 1
+                report "Chamada não foi reatribuída a E1" severity failure;
+            if return_early then
+                out_of_service(0) <= '0';
+            end if;
+            wait_hall(12, HALL_UP, 1);
+            assert done = '1' report "Chamada reatribuída ficou pendente" severity failure;
+            out_of_service <= (others => '0');
+            wait_quiet;
+            check_cabin_service(0, 20);
+            assert open_count = 2 and elev_floor = (20, 12, 0)
+                report "Atendimento duplicado ou perda do pedido local" severity failure;
+        end procedure;
+
+        procedure check_maintenance_race(in_flight : boolean) is
+        begin
+            reset_building;
+            hall(12, HALL_UP);
+            start <= '1';
+            -- idle -> scan -> eval -> assign; o pulso sai na próxima borda.
+            step(3);
+            if in_flight then
+                step;
+                assert last_owner(HALL_UP, 12) = 0
+                    report "O pulso para E0 deveria estar em trânsito" severity failure;
+            end if;
+            out_of_service(0) <= '1';
+            step;
+            assert last_owner(HALL_UP, 12) = 1 or
+                   (in_flight and last_owner(HALL_UP, 12) = 0)
+                report "A entrada em manutenção não bloqueou o despacho para E0"
+                severity failure;
+            if last_owner(HALL_UP, 12) /= 1 then
+                wait_position(1, 1, ST_MOVING_UP);
+                assert last_owner(HALL_UP, 12) = 1 severity failure;
+            end if;
+            out_of_service(0) <= '0';
+            wait_hall(12, HALL_UP, 1);
+            wait_quiet;
+            assert open_count = 1 and elev_floor = (0, 12, 0)
+                report "Pulso concorrente provocou atendimento duplicado" severity failure;
+        end procedure;
+
         variable next_floor  : floor_valid_t;
         variable active_cabs : count_t;
         variable near_inputs : count_t;
@@ -497,6 +566,39 @@ begin
                 end loop;
                 assert overlap report "Nenhum movimento simultaneo no cenario concorrente" severity failure;
                 wait_quiet;
+
+                report "C08: reatribuição e retorno após o atendimento de E1";
+                check_maintenance(false);
+                report "C08: retorno de E0 enquanto E1 ainda possui a chamada";
+                check_maintenance(true);
+                report "C08: manutenção no despacho e no recebimento do pulso";
+                check_maintenance_race(false);
+                check_maintenance_race(true);
+
+                report "C08: subida e descida no mesmo andar com uma única cabine";
+                reset_building;
+                out_of_service <= "011";
+                hall(12, HALL_UP);
+                hall(12, HALL_DOWN);
+                start <= '1';
+                wait_hall(12, HALL_UP, 0);
+                wait_hall(12, HALL_DOWN, 0);
+                out_of_service <= (others => '0');
+                wait_quiet;
+                assert open_count = 1 report "Dois sentidos causaram abertura extra" severity failure;
+
+                report "C08: atribuição chega na borda de confirmação da porta";
+                reset_building;
+                hall(0, HALL_UP);
+                start <= '1';
+                step(2);
+                cabin(0, 0);
+                wait_position(0, 0, ST_DOOR_OPENING);
+                assert last_owner(HALL_UP, 0) = 0 and open_count = 0
+                    report "Atribuição e abertura deveriam ocorrer no mesmo ciclo" severity failure;
+                wait_hall(0, HALL_UP, 0);
+                wait_quiet;
+                assert open_count = 1 report "Atribuição já atendida reabriu a porta" severity failure;
 
             when 9 =>
                 start <= '1';

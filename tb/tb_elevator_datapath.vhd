@@ -15,6 +15,7 @@ architecture sim of tb_elevator_datapath is
     signal ext_assign_floor  : floor_valid_t := MIN_FLOOR;
     signal ext_assign_dir    : direction_t := DIR_IDLE;
     signal ext_assign_valid  : std_logic := '0';
+    signal out_of_service    : std_logic := '0';
     signal cmd_inc_floor     : std_logic := '0';
     signal cmd_dec_floor     : std_logic := '0';
     signal cmd_set_dir       : direction_t := DIR_IDLE;
@@ -36,6 +37,7 @@ begin
         port map (
             clk               => clk,
             reset             => reset,
+            out_of_service    => out_of_service,
             local_req_floor   => local_req_floor,
             local_req_valid   => local_req_valid,
             ext_assign_floor  => ext_assign_floor,
@@ -73,11 +75,13 @@ begin
             local_valid : std_logic := '0';
             ext_floor : floor_valid_t := MIN_FLOOR;
             ext_dir : direction_t := DIR_IDLE;
-            ext_valid : std_logic := '0'
+            ext_valid : std_logic := '0';
+            maintenance : std_logic := '0'
         ) is
         begin
             wait until falling_edge(clk);
             reset            <= rst;
+            out_of_service   <= maintenance;
             cmd_inc_floor    <= inc;
             cmd_dec_floor    <= dec;
             cmd_set_dir      <= dir;
@@ -352,6 +356,21 @@ begin
         tick(timer_en => '1');
         assert door_timer_done = '1' report "Temporizador não completou após reset global"
             severity failure;
+
+        report "Regressão adicional - manutenção preserva pedidos locais";
+        tick(rst => '1');
+        move_to(1);
+        tick(local_floor => 1, local_valid => '1',
+             ext_floor => 2, ext_dir => DIR_UP, ext_valid => '1');
+        tick(ext_floor => 3, ext_dir => DIR_DOWN, ext_valid => '1');
+        check_requests('1', '1', '0');
+        tick(maintenance => '1', clear => '1', local_floor => 0, local_valid => '1',
+             ext_floor => 4, ext_dir => DIR_UP, ext_valid => '1');
+        check_requests('1', '0', '1');
+        tick;
+        check_requests('1', '0', '1');
+        tick(ext_floor => 4, ext_dir => DIR_UP, ext_valid => '1');
+        check_requests('1', '1', '1');
 
         report "Sucesso: os 14 cenários do tb_elevator_datapath passaram.";
         std.env.finish;
