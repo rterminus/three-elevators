@@ -3,10 +3,12 @@
 import argparse
 import os
 import re
+import shutil
+import subprocess
 from bisect import bisect_right
-from ctypes import (
-    CDLL, POINTER, Structure, byref, c_char_p, c_double, c_int, c_size_t, c_void_p,
-)
+from ctypes import (CDLL, POINTER, Structure, byref, c_char_p, c_double, c_int,
+                    c_size_t, c_void_p)
+from ctypes.util import find_library
 from html import escape
 from math import ceil
 from pathlib import Path
@@ -44,8 +46,22 @@ CAPTURES = [
             ("assign_valid[0:2]", "bin"),
         ],
         [
-            (75, 155, 10, "A · Atribuição de andar 15 ao elevador E1", 135, "E1 (valid=010)"),
-            (205, 285, 10, "B · Seleção de E1 para chamada no andar 10", 265, "E1 (valid=010)"),
+            (
+                75,
+                155,
+                10,
+                "A · Atribuição de andar 15 ao elevador E1",
+                135,
+                "E1 (valid=010)",
+            ),
+            (
+                205,
+                285,
+                10,
+                "B · Seleção de E1 para chamada no andar 10",
+                265,
+                "E1 (valid=010)",
+            ),
         ],
     ),
     (
@@ -62,8 +78,22 @@ CAPTURES = [
             ("assign_valid[0:2]", "bin"),
         ],
         [
-            (325, 405, 10, "A · Sentido compatível favorece E2 no andar 10", 385, "E2 (valid=001)"),
-            (445, 525, 10, "B · Desempate determinístico E0 < E1 < E2 no andar 20", 505, "Vence E0"),
+            (
+                205,
+                285,
+                10,
+                "A · Sentido compatível favorece E1 no andar 10",
+                265,
+                "E1 (valid=010)",
+            ),
+            (
+                445,
+                525,
+                10,
+                "B · Desempate determinístico E0 < E1 < E2 no andar 20",
+                505,
+                "Vence E0",
+            ),
         ],
     ),
     (
@@ -82,8 +112,22 @@ CAPTURES = [
             ("elev_service_done[0:2]", "bin"),
         ],
         [
-            (2505, 2825, 20, "A · Registro de {3, 9, 18, 24, 31} e despacho sequencial sem duplicação", 2645, "5 despachos"),
-            (2905, 3005, 10, "B · Limpeza atômica de pendências e atribuições após elev_service_done", 2955, "Filas zeradas"),
+            (
+                2505,
+                2825,
+                20,
+                "A · Registro de {3, 9, 18, 24, 31} e despacho sequencial sem duplicação",
+                2645,
+                "5 despachos",
+            ),
+            (
+                2905,
+                3005,
+                10,
+                "B · Limpeza atômica de pendências e atribuições após elev_service_done",
+                2955,
+                "Filas zeradas",
+            ),
         ],
     ),
     (
@@ -101,8 +145,22 @@ CAPTURES = [
             ("assign_valid[0:2]", "bin"),
         ],
         [
-            (75, 145, 10, "A · Protocolo PO/PC de despacho em 3 clocks (andar 15 → E1)", 135, "cmd_commit_assign"),
-            (2420, 2475, 5, "B · Preempção do andar 30 sobre a chamada recente no andar 1", 2465, "Andar 30 vence"),
+            (
+                75,
+                145,
+                10,
+                "A · Protocolo PO/PC de despacho em 3 clocks (andar 15 → E1)",
+                135,
+                "cmd_commit_assign",
+            ),
+            (
+                2425,
+                2466,
+                5,
+                "B · Preempção do andar 30 sobre a chamada recente no andar 1",
+                2465,
+                "Andar 30 vence",
+            ),
         ],
     ),
     (
@@ -117,7 +175,14 @@ CAPTURES = [
             ("r_pend_down[32:0]", "set"),
         ],
         [
-            (3015, 3036, 5, "A · Chamada no andar 45 aciona invalid_call_err sem alterar filas", 3035, "Erro registrado"),
+            (
+                3015,
+                3036,
+                5,
+                "A · Chamada no andar 45 aciona invalid_call_err sem alterar filas",
+                3035,
+                "Erro registrado",
+            ),
         ],
     ),
 ]
@@ -133,7 +198,9 @@ def read_vcd(vcd_path, scope):
     )
     timescale = re.search(r"\$timescale\s+(\d+)\s*(s|ms|us|ns|ps|fs)\s+\$end", header)
     if not separator or not timescale:
-        raise ValueError(f"VCD sem cabeçalho ou unidade de tempo reconhecível: {vcd_path}")
+        raise ValueError(
+            f"VCD sem cabeçalho ou unidade de tempo reconhecível: {vcd_path}"
+        )
     ns_per_unit = NS_PER_UNIT[timescale[2]]
     ns_per_tick = int(timescale[1]) * ns_per_unit
     signals, aliases, scopes, available_scopes = {}, {}, [], set()
@@ -225,13 +292,15 @@ def draw_capture(title, scope, rows, panels, resolved_signals):
         f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
     ]
 
-    def text(x, y, label, size=18, color="#24344a", anchor="start", bold=False, mono=False):
+    def text(
+        x, y, label, size=18, color="#24344a", anchor="start", bold=False, mono=False
+    ):
         family = "DejaVu Sans Mono" if mono else "DejaVu Sans"
         weight = 700 if bold else 400
         svg.append(
             f'<text x="{x:.2f}" y="{y:.2f}" fill="{color}" font-family="{family}" '
             f'font-weight="{weight}" font-size="{size}" text-anchor="{anchor}">'
-            f'{escape(str(label))}</text>'
+            f"{escape(str(label))}</text>"
         )
 
     def path(commands, color, stroke=2, fill="none", dash=""):
@@ -265,12 +334,19 @@ def draw_capture(title, scope, rows, panels, resolved_signals):
             text(40, y + 25, signal, 18, mono=True)
 
         for time in range(ceil(begin / grid) * grid, end + 1, grid):
-            path(f'M{x_at(time):.2f} {plot_top} V{plot_end}', "#d4dde7", 1)
+            path(f"M{x_at(time):.2f} {plot_top} V{plot_end}", "#d4dde7", 1)
             text(x_at(time), plot_end + 24, time, 16, anchor="middle")
-        path(f'M{left} {plot_top} V{plot_end} H{right} V{plot_top}', "#b3c1cf", 1)
-        path(f'M{x_at(marker):.2f} {plot_top - 7} V{plot_end}', "#a74414", 1.8, dash="5 4")
+        path(f"M{left} {plot_top} V{plot_end} H{right} V{plot_top}", "#b3c1cf", 1)
+        path(
+            f"M{x_at(marker):.2f} {plot_top - 7} V{plot_end}",
+            "#a74414",
+            1.8,
+            dash="5 4",
+        )
         if marker > (begin + end) / 2:
-            text(x_at(marker) - 8, plot_top - 13, label, 17, "#a74414", "end", bold=True)
+            text(
+                x_at(marker) - 8, plot_top - 13, label, 17, "#a74414", "end", bold=True
+            )
         else:
             text(x_at(marker) + 8, plot_top - 13, label, 17, "#a74414", bold=True)
 
@@ -279,10 +355,10 @@ def draw_capture(title, scope, rows, panels, resolved_signals):
             points = visible_changes(resolved_signals[signal], begin, end)
             if kind == "bit":
                 levels = {"1": y + 8, "0": y + 30}
-                commands = f'M{left} {levels.get(points[0][1], y + 19)}'
+                commands = f"M{left} {levels.get(points[0][1], y + 19)}"
                 for time, value in points[1:]:
-                    commands += f' H{x_at(time):.2f} V{levels.get(value, y + 19)}'
-                path(commands + f' H{right}', "#0e5579", 2.5)
+                    commands += f" H{x_at(time):.2f} V{levels.get(value, y + 19)}"
+                path(commands + f" H{right}", "#0e5579", 2.5)
                 continue
 
             for j, (start, raw) in enumerate(points):
@@ -291,13 +367,22 @@ def draw_capture(title, scope, rows, panels, resolved_signals):
                 inset = min(5, (x2 - x1) / 5)
                 center = y + 19
                 commands = (
-                    f'M{x1:.2f} {center} L{x1 + inset:.2f} {y + 7} H{x2 - inset:.2f} '
-                    f'L{x2:.2f} {center} L{x2 - inset:.2f} {y + 31} H{x1 + inset:.2f} Z'
+                    f"M{x1:.2f} {center} L{x1 + inset:.2f} {y + 7} H{x2 - inset:.2f} "
+                    f"L{x2:.2f} {center} L{x2 - inset:.2f} {y + 31} H{x1 + inset:.2f} Z"
                 )
                 path(commands, "#136559", 1.5, "#e3f3ee")
                 label_text = value_text(raw, kind)
                 if x2 - x1 > len(label_text) * 10.5 + 8:
-                    text((x1 + x2) / 2, y + 25, label_text, 17, "#124d45", "middle", True, True)
+                    text(
+                        (x1 + x2) / 2,
+                        y + 25,
+                        label_text,
+                        17,
+                        "#124d45",
+                        "middle",
+                        True,
+                        True,
+                    )
         text(right, plot_end + 42, "Tempo (ns)", 16, anchor="end")
 
     svg.append("</svg>")
@@ -316,52 +401,105 @@ def bind(library, name, result, *args):
 
 
 def png_renderer():
-    cairo = CDLL("libcairo.so.2")
-    rsvg = CDLL("librsvg-2.so.2")
-    gobject = CDLL("libgobject-2.0.so.0")
-    create_surface = bind(cairo, "cairo_image_surface_create", c_void_p, c_int, c_int, c_int)
-    create_context = bind(cairo, "cairo_create", c_void_p, c_void_p)
-    scale = bind(cairo, "cairo_scale", None, c_void_p, c_double, c_double)
-    write_png = bind(cairo, "cairo_surface_write_to_png", c_int, c_void_p, c_char_p)
-    destroy_context = bind(cairo, "cairo_destroy", None, c_void_p)
-    destroy_surface = bind(cairo, "cairo_surface_destroy", None, c_void_p)
-    new_svg = bind(rsvg, "rsvg_handle_new_from_data", c_void_p, c_char_p, c_size_t, c_void_p)
-    render = bind(
-        rsvg, "rsvg_handle_render_document", c_int, c_void_p, c_void_p, POINTER(Rect), c_void_p
-    )
-    unref = bind(gobject, "g_object_unref", None, c_void_p)
+    rsvg_lib = find_library("rsvg-2") or "librsvg-2.so.2"
+    try:
+        cairo = CDLL(find_library("cairo") or "libcairo.so.2")
+        rsvg = CDLL(rsvg_lib)
+        gobject = CDLL(find_library("gobject-2.0") or "libgobject-2.0.so.0")
+    except OSError:
+        rsvg = None
 
-    def save_png(path, svg, width, height):
-        data = svg.encode("utf-8")
-        handle = new_svg(data, len(data), None)
-        if not handle:
-            raise ValueError(f"Falha ao interpretar o SVG de {path.name}")
+    if rsvg is not None:
+        create_surface = bind(
+            cairo, "cairo_image_surface_create", c_void_p, c_int, c_int, c_int
+        )
+        create_context = bind(cairo, "cairo_create", c_void_p, c_void_p)
+        scale = bind(cairo, "cairo_scale", None, c_void_p, c_double, c_double)
+        write_png = bind(cairo, "cairo_surface_write_to_png", c_int, c_void_p, c_char_p)
+        destroy_context = bind(cairo, "cairo_destroy", None, c_void_p)
+        destroy_surface = bind(cairo, "cairo_surface_destroy", None, c_void_p)
+        new_svg = bind(
+            rsvg, "rsvg_handle_new_from_data", c_void_p, c_char_p, c_size_t, c_void_p
+        )
+        render = bind(
+            rsvg,
+            "rsvg_handle_render_document",
+            c_int,
+            c_void_p,
+            c_void_p,
+            POINTER(Rect),
+            c_void_p,
+        )
+        unref = bind(gobject, "g_object_unref", None, c_void_p)
 
-        surface = create_surface(0, PNG_SCALE * width, PNG_SCALE * height)
-        context = create_context(surface)
-        try:
-            scale(context, PNG_SCALE, PNG_SCALE)
-            if not render(handle, context, byref(Rect(0, 0, width, height)), None):
-                raise ValueError(f"Falha ao renderizar {path.name}")
-            if write_png(surface, os.fsencode(path)) != 0:
-                raise OSError(f"Falha ao gravar {path}")
-        finally:
-            destroy_context(context)
-            destroy_surface(surface)
-            unref(handle)
+        def save_png(path, svg, width, height):
+            data = svg.encode("utf-8")
+            handle = new_svg(data, len(data), None)
+            if not handle:
+                raise ValueError(f"Falha ao interpretar o SVG de {path.name}")
 
-    return save_png
+            surface = create_surface(0, PNG_SCALE * width, PNG_SCALE * height)
+            context = create_context(surface)
+            try:
+                scale(context, PNG_SCALE, PNG_SCALE)
+                if not render(handle, context, byref(Rect(0, 0, width, height)), None):
+                    raise ValueError(f"Falha ao renderizar {path.name}")
+                if write_png(surface, os.fsencode(path)) != 0:
+                    raise OSError(f"Falha ao gravar {path}")
+            finally:
+                destroy_context(context)
+                destroy_surface(surface)
+                unref(handle)
+
+        return save_png
+
+    if shutil.which("rsvg-convert"):
+
+        def save_png(path, svg, width, height):
+            subprocess.run(
+                ["rsvg-convert", "-z", str(PNG_SCALE), "-o", str(path)],
+                input=svg.encode("utf-8"),
+                check=True,
+            )
+
+        return save_png
+
+    if shutil.which("magick"):
+
+        def save_png(path, svg, width, height):
+            svg_path = path.with_suffix(".svg")
+            subprocess.run(
+                ["magick", "-density", str(96 * PNG_SCALE), str(svg_path), str(path)],
+                check=True,
+            )
+
+        return save_png
+
+    raise OSError("librsvg não encontrado. Instale com: sudo pacman -S librsvg")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--vcd", type=Path, default=Path(DEFAULT_VCD), help="VCD de entrada")
-    parser.add_argument("--scope", default=DEFAULT_SCOPE, help="Escopo hierárquico do DUT no VCD")
-    parser.add_argument("--output-dir", type=Path, default=Path(DEFAULT_OUTPUT), help="Diretório das imagens")
+    parser.add_argument(
+        "--vcd", type=Path, default=Path(DEFAULT_VCD), help="VCD de entrada"
+    )
+    parser.add_argument(
+        "--scope", default=DEFAULT_SCOPE, help="Escopo hierárquico do DUT no VCD"
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path(DEFAULT_OUTPUT),
+        help="Diretório das imagens",
+    )
     args = parser.parse_args()
 
     vcd_path = args.vcd if args.vcd.is_absolute() else REPO_ROOT / args.vcd
-    images_dir = args.output_dir if args.output_dir.is_absolute() else REPO_ROOT / args.output_dir
+    images_dir = (
+        args.output_dir
+        if args.output_dir.is_absolute()
+        else REPO_ROOT / args.output_dir
+    )
 
     try:
         signals, last_time = read_vcd(vcd_path, args.scope)
@@ -371,12 +509,16 @@ def main():
         for name, title, rows, panels in CAPTURES:
             resolved_signals, missing = resolve_signals(signals, rows)
             if missing:
-                raise ValueError(f"[{name}] Sinais ausentes em {args.scope}: {', '.join(missing)}")
+                raise ValueError(
+                    f"[{name}] Sinais ausentes em {args.scope}: {', '.join(missing)}"
+                )
             if any(panel[1] > last_time for panel in panels):
                 raise ValueError(
                     f"[{name}] VCD terminou em {last_time:g} ns antes do último recorte configurado"
                 )
-            svg, width, height = draw_capture(title, args.scope, rows, panels, resolved_signals)
+            svg, width, height = draw_capture(
+                title, args.scope, rows, panels, resolved_signals
+            )
             (images_dir / f"{name}.svg").write_text(svg + "\n", encoding="utf-8")
             save_png(images_dir / f"{name}.png", svg, width, height)
             print(f"Gerado: {images_dir / name}.png (e .svg)")
