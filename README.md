@@ -47,7 +47,7 @@ O fonte inclui os resultados da rodada com a Parte Operativa integrada e indica 
 
 ## Contrato do Controlador Local e PC (Integrante 2)
 
-> **Situação na Etapa 3:** as interfaces de `elevator_control_unit` e `elevator_controller` estão congeladas, e a `architecture rtl` da PC (`src/elevator_control_unit.vhd`) está implementada e validada em simulação. A validação usou o testbench `tb/tb_elevator_controller.vhd` com um modelo de referência da PO no lugar do stub (o modelo não faz parte do repositório). A simulação completa com os arquivos reais aguarda a implementação da PO (`src/elevator_datapath.vhd`, Integrante 1).
+> **Situação:** as interfaces de `elevator_control_unit` e `elevator_controller` estão congeladas, e a `architecture rtl` da PC (`src/elevator_control_unit.vhd`) está implementada. Com a PO de `src/elevator_datapath.vhd`, o testbench `tb/tb_elevator_controller.vhd` passa em todos os cenários: 1, 2, 3, 4 e a parte local do 10.
 
 **Arquivos do Integrante 2:**
 
@@ -58,7 +58,9 @@ O fonte inclui os resultados da rodada com a Parte Operativa integrada e indica 
 | [src/elevator_control_unit.vhd](src/elevator_control_unit.vhd) | PC do elevador (`architecture rtl`) |
 | [src/elevator_controller.vhd](src/elevator_controller.vhd) | Controlador local: liga a PO e a PC |
 | [tb/tb_elevator_controller.vhd](tb/tb_elevator_controller.vhd) | Testbench do controlador local (ver [Testbench do controlador local](#testbench-do-controlador-local)) |
-| [docs/report/secao_integrante2.md](docs/report/secao_integrante2.md) | Rascunho da seção do relatório |
+| [docs/diagrams/fsm_elevator_artigo.dot](docs/diagrams/fsm_elevator_artigo.dot) | Versão compacta do diagrama para o relatório (figura `fsm_pc.svg`) |
+| [scripts/waveforms/generate_local_controller_waveform.py](scripts/waveforms/generate_local_controller_waveform.py) | Gera a forma de onda do cenário 2 para o relatório (figura `onda_pc.svg`) |
+| `controle-local.typ`, no projeto Typst do grupo | Seção "Parte de Controle e controlador local" do relatório |
 
 ### Interfaces congeladas
 
@@ -164,10 +166,17 @@ ghdl -e --std=08 tb_elevator_controller
 ghdl -r --std=08 tb_elevator_controller --wave=sim/waveforms/tb_elevator_controller.ghw
 ```
 
-A simulação termina com `Simulacao concluida com sucesso.` ou informa o número de falhas e sai com código diferente de zero. Da PO, o testbench aceita qualquer tempo de porta de até 1000 ciclos e `invalid_floor_err` combinacional ou registrado.
+A simulação termina com `Simulacao concluida com sucesso.` ou informa o número de falhas e sai com código diferente de zero. Com a PO atual, termina com sucesso em 3591 ns. Da PO, o testbench aceita qualquer tempo de porta de até 1000 ciclos e `invalid_floor_err` combinacional ou registrado.
 
-### Pendências
+As figuras da seção do relatório saem desta simulação e do diagrama compacto. O script usa o `ghwdump`, que acompanha o GHDL, e o matplotlib.
 
-- **Simulação completa (Integrante 1):** enquanto `src/elevator_datapath.vhd` for stub, o testbench falha nos cenários 2, 3, 4 e 10, porque a PO não registra pedidos, não calcula `has_req_*` e não sinaliza `invalid_floor_err`. O comportamento esperado está em [O que a PC espera da PO](#o-que-a-pc-espera-da-po-integrante-1).
-- **Tempo de porta (grupo):** definir o limite do contador de porta, que determina quantos ciclos a porta fica aberta. Sugestão: uma constante em `elevator_pkg.vhd`.
-- **Pedidos durante a manutenção (grupo):** definir o destino dos pedidos registrados enquanto o elevador está em `ST_OUT_OF_SERVICE`. Pela especificação, a PC não os apaga, e eles são atendidos quando o elevador volta.
+```sh
+python3 scripts/waveforms/generate_local_controller_waveform.py --ghw sim/waveforms/tb_elevator_controller.ghw --output sim/waveforms/images/controlador_local_c02
+dot -Tsvg:cairo docs/diagrams/fsm_elevator_artigo.dot -o fsm_pc.svg
+```
+
+### Decisões resolvidas após a Etapa 3
+
+- **Simulação com a PO real:** a PO de `src/elevator_datapath.vhd` foi implementada pelo Integrante 1, e o testbench do controlador local passa com ela.
+- **Tempo de porta:** `DOOR_OPEN_TIME = 3` em `elevator_pkg.vhd`. A porta fica 4 ciclos em `ST_DOOR_OPEN`: 3 com contagem e 1 com `door_timer_done = '1'`.
+- **Pedidos durante a manutenção:** a PO descarta as chamadas externas e preserva os pedidos locais, e o escalonador libera as atribuições da cabine. Os detalhes estão em [Atribuições externas durante a manutenção](#atribuições-externas-durante-a-manutenção).
