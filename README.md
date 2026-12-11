@@ -168,11 +168,11 @@ ghdl -r --std=08 tb_elevator_controller --wave=sim/waveforms/tb_elevator_control
 
 A simulação termina com `Simulacao concluida com sucesso.` ou informa o número de falhas e sai com código diferente de zero. Com a PO atual, termina com sucesso em 3591 ns. Da PO, o testbench aceita qualquer tempo de porta de até 1000 ciclos e `invalid_floor_err` combinacional ou registrado.
 
-As figuras da seção do relatório saem desta simulação e do diagrama compacto. O script usa o `ghwdump`, que acompanha o GHDL, e o matplotlib.
+As figuras da seção do relatório saem desta simulação e do diagrama compacto. O script usa o `ghwdump`, que acompanha o GHDL, e o matplotlib. No diagrama, o `sed` só afasta um rótulo que o `dot` sobrepõe a um laço, e o `neato -n2` desenha com as posições calculadas pelo `dot`.
 
 ```sh
 python3 scripts/waveforms/generate_local_controller_waveform.py --ghw sim/waveforms/tb_elevator_controller.ghw --output sim/waveforms/images/controlador_local_c02
-dot -Tsvg:cairo docs/diagrams/fsm_elevator_artigo.dot -o fsm_pc.svg
+dot -Tdot docs/diagrams/fsm_elevator_artigo.dot | sed 's/lp="35,106.5"/lp="45,90"/' | neato -n2 -Tsvg:cairo -o fsm_pc.svg
 ```
 
 ### Decisões resolvidas após a Etapa 3
