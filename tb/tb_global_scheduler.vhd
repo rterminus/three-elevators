@@ -66,7 +66,7 @@ begin
       done              => done
     );
 
-  -- stimulus and self-checking process (10 test cases)
+  -- stimulus and self-checking process
   p_stim : process is
 
     -- helper: pulse reset
@@ -139,6 +139,57 @@ begin
       end loop;
     end procedure wait_for_assign;
 
+    -- For descending calls, reflect floors and movement states around the
+    -- middle of the building. Keep each telemetry sample fixed until dispatch.
+    procedure check_selection (
+      tag : string;
+      floors : floor_array_t;
+      dirs : dir_array_t;
+      states : state_array_t;
+      expected : natural;
+      call_dir : direction_t
+    ) is
+      variable test_floors : floor_array_t := floors;
+      variable test_dirs   : dir_array_t := dirs;
+      variable test_states : state_array_t := states;
+      variable call_floor  : floor_valid_t := 10;
+      variable actual      : std_logic_vector(0 to NUM_ELEVATORS - 1);
+      variable wanted      : std_logic_vector(0 to NUM_ELEVATORS - 1) := (others => '0');
+      variable dest        : floor_array_t;
+      variable sense       : dir_array_t;
+    begin
+      if call_dir = DIR_DOWN then
+        call_floor := MIN_FLOOR + MAX_FLOOR - call_floor;
+        for e in floors'range loop
+          test_floors(e) := MIN_FLOOR + MAX_FLOOR - floors(e);
+          case dirs(e) is
+            when DIR_UP   => test_dirs(e) := DIR_DOWN;
+            when DIR_DOWN => test_dirs(e) := DIR_UP;
+            when DIR_IDLE => null;
+          end case;
+          case states(e) is
+            when ST_MOVING_UP   => test_states(e) := ST_MOVING_DOWN;
+            when ST_MOVING_DOWN => test_states(e) := ST_MOVING_UP;
+            when others         => null;
+          end case;
+        end loop;
+      end if;
+      do_reset;
+      elev_floor <= test_floors;
+      elev_dir   <= test_dirs;
+      elev_state <= test_states;
+      start      <= '1';
+      send_hall_call(call_floor, call_dir);
+      wait_for_assign(actual, dest, sense);
+      wanted(expected) := '1';
+      assert actual = wanted and dest(expected) = call_floor and sense(expected) = call_dir
+        report tag & " " & direction_t'image(call_dir) & ": expected E" &
+               natural'image(expected) & ", assign_valid=" & to_string(actual)
+        severity error;
+      report tag & " " & direction_t'image(call_dir) & ": E" &
+             natural'image(expected) & " selected as expected";
+    end procedure check_selection;
+
     variable v_val         : std_logic_vector(0 to NUM_ELEVATORS - 1);
     variable v_flr         : floor_array_t;
     variable v_dir         : dir_array_t;
@@ -180,10 +231,8 @@ begin
       report "Test 2 failed: done did not return to '1' after service_done"
       severity error;
 
-    -- test 3: direction penalty check (same direction beats opposite direction)
-    -- E0 at 12 moving DOWN (cost = |12-10| + 64 = 66)
-    -- E1 at 4 moving UP    (cost = |4-10|  + 0  = 6) -> E1 must win
-    report "Running Test 3: Direction Penalty Evaluation";
+    -- test 3: compatible movement beats a closer cabin in the opposite direction
+    report "Running Test 3: Compatible Movement";
     do_reset;
     elev_floor <= (0 => 12, 1 => 4, 2 => 30);
     elev_dir   <= (0 => DIR_DOWN, 1 => DIR_UP, 2 => DIR_DOWN);
@@ -197,10 +246,9 @@ begin
       severity error;
     ack_service(1, 10, DIR_UP);
 
-    -- test 4: passed floor penalty check
-    -- E0 at 11 moving UP (already passed floor 10 -> cost = 1 + 64 = 65)
-    -- E2 at 20 idle (cost = 10) -> E2 must win
-    report "Running Test 4: Passed Floor Penalty";
+    -- test 4: E0 and E1 already passed floor 10. With no compatible cabin,
+    -- E0 wins solely by distance (1 versus 5 and 10).
+    report "Running Test 4: Nearest Available Fallback";
     do_reset;
     elev_floor <= (0 => 11, 1 => 15, 2 => 20);
     elev_dir   <= (0 => DIR_UP, 1 => DIR_UP, 2 => DIR_IDLE);
@@ -209,10 +257,10 @@ begin
     send_hall_call(10, DIR_UP);
     wait_for_assign(v_val, v_flr, v_dir);
 
-    assert (v_val = "001")
-      report "Test 4 failed: E2 idle should beat E0/E1 that already passed floor 10"
+    assert (v_val = "100")
+      report "Test 4 failed: E0 is the nearest available cabin in fallback"
       severity error;
-    ack_service(2, 10, DIR_UP);
+    ack_service(0, 10, DIR_UP);
 
     -- test 5 [Scenario 6]: deterministic tie-breaking (E0 < E1 < E2)
     -- All 3 elevators idle at floor 10 -> call at floor 20 -> E0 must win
@@ -389,6 +437,43 @@ begin
     elev_state <= (others => ST_IDLE);
 
     report "ALL 10 TESTS PASSED SUCCESSFULLY!" severity note;
+
+    for sense in DIR_UP to DIR_DOWN loop
+      check_selection("A stationary at call floor",
+        (10, 10, 20), (DIR_UP, DIR_IDLE, DIR_IDLE),
+        (ST_MOVING_UP, ST_IDLE, ST_IDLE), 1, sense);
+      check_selection("B compatible versus closer idle",
+        (8, 5, 20), (DIR_IDLE, DIR_UP, DIR_DOWN),
+        (ST_IDLE, ST_MOVING_UP, ST_MOVING_DOWN), 1, sense);
+      check_selection("C nearest available fallback",
+        (9, 7, 25), (DIR_DOWN, DIR_IDLE, DIR_DOWN),
+        (ST_MOVING_DOWN, ST_IDLE, ST_MOVING_DOWN), 0, sense);
+      check_selection("D tie between compatible cabins",
+        (5, 5, 20), (DIR_UP, DIR_UP, DIR_IDLE),
+        (ST_MOVING_UP, ST_MOVING_UP, ST_IDLE), 0, sense);
+      check_selection("E exclude maintenance",
+        (10, 5, 8), (DIR_IDLE, DIR_UP, DIR_IDLE),
+        (ST_OUT_OF_SERVICE, ST_MOVING_UP, ST_IDLE), 1, sense);
+      check_selection("F already passed call floor",
+        (11, 5, 20), (DIR_UP, DIR_UP, DIR_DOWN),
+        (ST_MOVING_UP, ST_MOVING_UP, ST_MOVING_DOWN), 1, sense);
+      check_selection("G open door at another floor",
+        (9, 5, 20), (DIR_UP, DIR_UP, DIR_DOWN),
+        (ST_DOOR_OPEN, ST_MOVING_UP, ST_MOVING_DOWN), 1, sense);
+    end loop;
+    report "All 14 directed selection cases passed";
+
+    -- A cabin in any door state is stationary at the call floor, even with
+    -- a retained direction that differs from the requested direction.
+    for door_state in ST_DOOR_OPENING to ST_DOOR_CLOSING loop
+      for sense in DIR_UP to DIR_DOWN loop
+        check_selection("Door stationary at call floor " & elevator_state_t'image(door_state),
+          (10, 10, 20), (DIR_UP, DIR_DOWN, DIR_IDLE),
+          (ST_MOVING_UP, door_state, ST_IDLE), 1, sense);
+      end loop;
+    end loop;
+    report "All six stationary-door selection checks passed";
+
     std.env.stop;
     wait;
 
