@@ -40,8 +40,8 @@ architecture rtl of global_scheduler is
   -- internal constants
   constant max_age       : natural := 255;
   constant age_threshold : natural := 32;  -- anti-starvation threshold
-  constant wrong_dir_pen : natural := 64;
-  constant cost_inf      : natural := 255; -- unavailable elevator
+  constant priority_stride : natural := MAX_FLOOR + 1;
+  constant cost_inf        : natural := 3 * priority_stride; -- unavailable elevator
 
   -- defined range subtypes
   subtype age_t is integer range 0 to max_age;
@@ -312,7 +312,7 @@ begin
   end process p_po_cand_reg;
 
   -- PO: cost evaluation and comparator (OOS block + E0 < E1 < E2 tie-break)
-  p_po_cost_eval : process (elev_floor, elev_dir, elev_state, out_of_service,
+  p_po_cost_eval : process (elev_floor, elev_state, out_of_service,
                             r_cand_floor, r_cand_dir) is
 
     variable v_dist      : integer range 0 to MAX_FLOOR;
@@ -339,12 +339,20 @@ begin
           v_dist := r_cand_floor - elev_floor(e);
         end if;
 
-        if ((elev_dir(e) = DIR_IDLE) or
-            ((elev_dir(e) = DIR_UP) and (r_cand_dir = DIR_UP) and (elev_floor(e) <= r_cand_floor)) or
-            ((elev_dir(e) = DIR_DOWN) and (r_cand_dir = DIR_DOWN) and (elev_floor(e) >= r_cand_floor))) then
+        -- The door states are stationary, even if elev_dir retains the
+        -- previous travel direction. Like ST_IDLE, they have priority only
+        -- when already at the call floor.
+        if (v_dist = 0 and
+            (elev_state(e) = ST_IDLE or elev_state(e) = ST_DOOR_OPENING or
+             elev_state(e) = ST_DOOR_OPEN or elev_state(e) = ST_DOOR_CLOSING)) then
           v_cost_tmp := v_dist;
+        elsif ((elev_state(e) = ST_MOVING_UP and r_cand_dir = DIR_UP and
+                elev_floor(e) <= r_cand_floor) or
+               (elev_state(e) = ST_MOVING_DOWN and r_cand_dir = DIR_DOWN and
+                elev_floor(e) >= r_cand_floor)) then
+          v_cost_tmp := priority_stride + v_dist;
         else
-          v_cost_tmp := v_dist + wrong_dir_pen;
+          v_cost_tmp := 2 * priority_stride + v_dist;
         end if;
       end if;
 
