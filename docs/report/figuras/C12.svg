@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="245" viewBox="0 0 950 245" role="img">
+<title>C12 — Atendimento da chamada distante</title>
+<rect width="950" height="245" fill="white"/>
+<style>
+      text{font-family:"DejaVu Sans",sans-serif;fill:#171717}
+      .heading{font-size:16px;font-weight:bold}.note{font-size:12px;fill:#404040}
+      .label,.bus{font-family:"DejaVu Sans Mono",monospace;font-size:13px}
+      .axis{font-size:12px}.grid{stroke:#d5d5d5;stroke-width:.8;fill:none}
+      .wave{stroke:#191919;stroke-width:1.25;stroke-linejoin:round;fill:none}
+      .box{stroke:#333;stroke-width:1;fill:#f0f3f3}
+      .event{stroke:#3c5963;stroke-width:1;stroke-dasharray:3 3;fill:none}
+      .eventtext{font-size:12px;fill:#304c56;font-weight:bold}
+      </style>
+<text x="8.00" y="20.00" text-anchor="start" class="heading">C12 · Atendimento integrado de 30↓</text>
+<text x="8.00" y="38.00" text-anchor="start" class="note">Marcas de entrada: chamadas amostradas. Os rótulos mostram o andar e o sentido quando há espaço.</text>
+<path d="M215.30 65 V137" class="grid"/>
+<text x="215.30" y="150.00" text-anchor="middle" class="axis">45</text>
+<path d="M332.08 65 V137" class="grid"/>
+<text x="332.08" y="150.00" text-anchor="middle" class="axis">200</text>
+<path d="M482.77 65 V137" class="grid"/>
+<text x="482.77" y="150.00" text-anchor="middle" class="axis">400</text>
+<path d="M633.46 65 V137" class="grid"/>
+<text x="633.46" y="150.00" text-anchor="middle" class="axis">600</text>
+<path d="M784.15 65 V137" class="grid"/>
+<text x="784.15" y="150.00" text-anchor="middle" class="axis">800</text>
+<path d="M897.16 65 V137" class="grid"/>
+<text x="897.16" y="150.00" text-anchor="middle" class="axis">950</text>
+<path d="M204 134 H916" class="grid"/>
+<path d="M215.30 65 V134" class="event"/>
+<path d="M893.40 65 V134" class="event"/>
+<path d="M900.93 65 V134" class="event"/>
+<text x="8.00" y="80.00" text-anchor="start" class="label">Entrada de hall</text>
+<path d="M215.30 73 V85" class="wave"/>
+<text x="215.30" y="73.00" text-anchor="middle" class="axis">30↓</text>
+<path d="M222.84 73 V85" class="wave"/>
+<path d="M230.37 73 V85" class="wave"/>
+<path d="M237.90 73 V85" class="wave"/>
+<path d="M245.44 73 V85" class="wave"/>
+<path d="M260.51 73 V85" class="wave"/>
+<path d="M275.58 73 V85" class="wave"/>
+<path d="M290.65 73 V85" class="wave"/>
+<path d="M358.46 73 V85" class="wave"/>
+<text x="358.46" y="73.00" text-anchor="middle" class="axis">2↑</text>
+<path d="M418.73 73 V85" class="wave"/>
+<text x="418.73" y="73.00" text-anchor="middle" class="axis">3↑</text>
+<path d="M479.01 73 V85" class="wave"/>
+<text x="479.01" y="73.00" text-anchor="middle" class="axis">4↑</text>
+<path d="M539.28 73 V85" class="wave"/>
+<text x="539.28" y="73.00" text-anchor="middle" class="axis">5↑</text>
+<path d="M599.56 73 V85" class="wave"/>
+<text x="599.56" y="73.00" text-anchor="middle" class="axis">6↑</text>
+<path d="M659.83 73 V85" class="wave"/>
+<text x="659.83" y="73.00" text-anchor="middle" class="axis">7↑</text>
+<path d="M720.11 73 V85" class="wave"/>
+<text x="720.11" y="73.00" text-anchor="middle" class="axis">8↑</text>
+<text x="8.00" y="103.00" text-anchor="start" class="label">s_pending_down(30)</text>
+<path d="M204 105 H215.30 V93 H900.93 V105 H916" class="wave"/>
+<text x="8.00" y="126.00" text-anchor="start" class="label">s_service_done(0)</text>
+<path d="M204 128 H313.25 V116 H320.78 V128 H373.52 V116 H381.06 V128 H433.80 V116 H441.33 V128 H494.07 V116 H501.61 V128 H554.35 V116 H561.88 V128 H614.62 V116 H622.16 V128 H674.90 V116 H682.43 V128 H893.40 V116 H900.93 V128 H916" class="wave"/>
+<text x="933.00" y="150.00" text-anchor="start" class="axis">ns</text>
+<path d="M215.30 170 V178 M215.30 174 H893.40 M893.40 170 V178" class="event"/>
+<text x="554.35" y="169.00" text-anchor="middle" class="eventtext">900 ns · 945 ns · service_done de E0 em 30</text>
+<path d="M215.30 194 V202 M215.30 198 H900.93 M900.93 194 V202" class="event"/>
+<text x="558.12" y="193.00" text-anchor="middle" class="eventtext">910 ns · 955 ns · baixa da pendência</text>
+<text x="8.00" y="226.00" text-anchor="start" class="note">Registro aos 45 ns. As confirmações anteriores de E0 correspondem a outros andares.</text>
+<text x="8.00" y="240.00" text-anchor="start" class="note">Escala linear contínua. Aqui se mede atendimento integrado, com dados distintos do teste unitário de envelhecimento.</text>
+</svg>

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="313" viewBox="0 0 950 313" role="img">
+<title>C08 — Concorrência e manutenção</title>
+<rect width="950" height="313" fill="white"/>
+<style>
+      text{font-family:"DejaVu Sans",sans-serif;fill:#171717}
+      .heading{font-size:16px;font-weight:bold}.note{font-size:12px;fill:#404040}
+      .label,.bus{font-family:"DejaVu Sans Mono",monospace;font-size:13px}
+      .axis{font-size:12px}.grid{stroke:#d5d5d5;stroke-width:.8;fill:none}
+      .wave{stroke:#191919;stroke-width:1.25;stroke-linejoin:round;fill:none}
+      .box{stroke:#333;stroke-width:1;fill:#f0f3f3}
+      .event{stroke:#3c5963;stroke-width:1;stroke-dasharray:3 3;fill:none}
+      .eventtext{font-size:12px;fill:#304c56;font-weight:bold}
+      </style>
+<text x="8.00" y="20.00" text-anchor="start" class="heading">(a) Rajada e movimento em paralelo</text>
+<text x="8.00" y="37.00" text-anchor="start" class="note">Ordem dos vetores: E0, E1, E2. Rótulos do despacho: andar e sentido atribuídos.</text>
+<path d="M204.00 58 V107" class="grid"/>
+<text x="204.00" y="120.00" text-anchor="middle" class="axis">500</text>
+<path d="M358.78 58 V107" class="grid"/>
+<text x="358.78" y="120.00" text-anchor="middle" class="axis">550</text>
+<path d="M513.57 58 V107" class="grid"/>
+<text x="513.57" y="120.00" text-anchor="middle" class="axis">600</text>
+<path d="M668.35 58 V107" class="grid"/>
+<text x="668.35" y="120.00" text-anchor="middle" class="axis">650</text>
+<path d="M823.13 58 V107" class="grid"/>
+<text x="823.13" y="120.00" text-anchor="middle" class="axis">700</text>
+<path d="M916.00 58 V107" class="grid"/>
+<text x="916.00" y="120.00" text-anchor="middle" class="axis">730</text>
+<path d="M204 104 H916" class="grid"/>
+<path d="M250.43 58 V104" class="event"/>
+<text x="254.43" y="53.00" text-anchor="start" class="eventtext">3↑</text>
+<path d="M374.26 58 V104" class="event"/>
+<text x="378.26" y="53.00" text-anchor="start" class="eventtext">11↓</text>
+<path d="M498.09 58 V104" class="event"/>
+<text x="502.09" y="53.00" text-anchor="start" class="eventtext">19↑</text>
+<path d="M621.91 58 V104" class="event"/>
+<text x="625.91" y="53.00" text-anchor="start" class="eventtext">27↓</text>
+<text x="8.00" y="73.00" text-anchor="start" class="label">s_assign_valid</text>
+<path d="M204.00 69 L207.00 61 H247.43 L250.43 69 L247.43 77 H207.00 Z" class="box"/>
+<text x="227.22" y="73.00" text-anchor="middle" class="bus">000</text>
+<path d="M250.43 69 L253.43 61 H278.39 L281.39 69 L278.39 77 H253.43 Z" class="box"/>
+<text x="265.91" y="73.00" text-anchor="middle" class="bus">100</text>
+<path d="M281.39 69 L284.39 61 H371.26 L374.26 69 L371.26 77 H284.39 Z" class="box"/>
+<text x="327.83" y="73.00" text-anchor="middle" class="bus">000</text>
+<path d="M374.26 69 L377.26 61 H402.22 L405.22 69 L402.22 77 H377.26 Z" class="box"/>
+<text x="389.74" y="73.00" text-anchor="middle" class="bus">100</text>
+<path d="M405.22 69 L408.22 61 H495.09 L498.09 69 L495.09 77 H408.22 Z" class="box"/>
+<text x="451.65" y="73.00" text-anchor="middle" class="bus">000</text>
+<path d="M498.09 69 L501.09 61 H526.04 L529.04 69 L526.04 77 H501.09 Z" class="box"/>
+<text x="513.57" y="73.00" text-anchor="middle" class="bus">010</text>
+<path d="M529.04 69 L532.04 61 H618.91 L621.91 69 L618.91 77 H532.04 Z" class="box"/>
+<text x="575.48" y="73.00" text-anchor="middle" class="bus">000</text>
+<path d="M621.91 69 L624.91 61 H649.87 L652.87 69 L649.87 77 H624.91 Z" class="box"/>
+<text x="637.39" y="73.00" text-anchor="middle" class="bus">001</text>
+<path d="M652.87 69 L655.87 61 H913.00 L916.00 69 L913.00 77 H655.87 Z" class="box"/>
+<text x="784.43" y="73.00" text-anchor="middle" class="bus">000</text>
+<text x="8.00" y="96.00" text-anchor="start" class="label">Em movimento</text>
+<path d="M204.00 92 L207.00 84 H309.35 L312.35 92 L309.35 100 H207.00 Z" class="box"/>
+<text x="258.17" y="96.00" text-anchor="middle" class="bus">000</text>
+<path d="M312.35 92 L315.35 84 H557.00 L560.00 92 L557.00 100 H315.35 Z" class="box"/>
+<text x="436.17" y="96.00" text-anchor="middle" class="bus">100</text>
+<path d="M560.00 92 L563.00 84 H618.91 L621.91 92 L618.91 100 H563.00 Z" class="box"/>
+<text x="590.96" y="96.00" text-anchor="middle" class="bus">010</text>
+<path d="M621.91 92 L624.91 84 H680.83 L683.83 92 L680.83 100 H624.91 Z" class="box"/>
+<text x="652.87" y="96.00" text-anchor="middle" class="bus">000</text>
+<path d="M683.83 92 L686.83 84 H742.74 L745.74 92 L742.74 100 H686.83 Z" class="box"/>
+<text x="714.78" y="96.00" text-anchor="middle" class="bus">001</text>
+<path d="M745.74 92 L748.74 84 H866.57 L869.57 92 L866.57 100 H748.74 Z" class="box"/>
+<text x="807.65" y="96.00" text-anchor="middle" class="bus">101</text>
+<path d="M869.57 92 L872.57 84 H913.00 L916.00 92 L913.00 100 H872.57 Z" class="box"/>
+<text x="892.78" y="96.00" text-anchor="middle" class="bus">100</text>
+<text x="933.00" y="120.00" text-anchor="start" class="axis">ns</text>
+<path d="M745.74 126 v3 H869.57 v-3" class="event"/>
+<text x="807.65" y="142.00" text-anchor="middle" class="eventtext">E0 + E2</text>
+<text x="8.00" y="151.00" text-anchor="start" class="heading">(b) Transferência de 12↑ durante a manutenção de E0</text>
+<path d="M239.16 176 V271" class="grid"/>
+<text x="239.16" y="284.00" text-anchor="middle" class="axis">950</text>
+<path d="M327.06 176 V271" class="grid"/>
+<text x="327.06" y="284.00" text-anchor="middle" class="axis">1000</text>
+<path d="M414.96 176 V271" class="grid"/>
+<text x="414.96" y="284.00" text-anchor="middle" class="axis">1050</text>
+<path d="M502.86 176 V271" class="grid"/>
+<text x="502.86" y="284.00" text-anchor="middle" class="axis">1100</text>
+<path d="M590.77 176 V271" class="grid"/>
+<text x="590.77" y="284.00" text-anchor="middle" class="axis">1150</text>
+<path d="M678.67 176 V271" class="grid"/>
+<text x="678.67" y="284.00" text-anchor="middle" class="axis">1200</text>
+<path d="M766.57 176 V271" class="grid"/>
+<text x="766.57" y="284.00" text-anchor="middle" class="axis">1250</text>
+<path d="M854.47 176 V271" class="grid"/>
+<text x="854.47" y="284.00" text-anchor="middle" class="axis">1300</text>
+<path d="M204 268 H916" class="grid"/>
+<path d="M247.95 176 V268" class="event"/>
+<text x="251.95" y="171.00" text-anchor="start" class="eventtext">Despacho E0</text>
+<path d="M529.23 176 V268" class="event"/>
+<text x="533.23" y="171.00" text-anchor="start" class="eventtext">Libera</text>
+<path d="M599.56 176 V268" class="event"/>
+<text x="603.56" y="171.00" text-anchor="start" class="eventtext">E1 assume</text>
+<path d="M863.26 176 V268" class="event"/>
+<text x="859.26" y="171.00" text-anchor="end" class="eventtext">Atendimento E1</text>
+<text x="8.00" y="191.00" text-anchor="start" class="label">out_of_service(0)</text>
+<path d="M204 193 H515.17 V181 H884.36 V193 H916" class="wave"/>
+<text x="8.00" y="214.00" text-anchor="start" class="label">Posse de 12↑</text>
+<path d="M204.00 210 L207.00 202 H244.95 L247.95 210 L244.95 218 H207.00 Z" class="box"/>
+<text x="225.98" y="214.00" text-anchor="middle" class="bus">—</text>
+<path d="M247.95 210 L250.95 202 H526.23 L529.23 210 L526.23 218 H250.95 Z" class="box"/>
+<text x="388.59" y="214.00" text-anchor="middle" class="bus">E0</text>
+<path d="M529.23 210 L532.23 202 H596.56 L599.56 210 L596.56 218 H532.23 Z" class="box"/>
+<text x="564.40" y="214.00" text-anchor="middle" class="bus">—</text>
+<path d="M599.56 210 L602.56 202 H877.84 L880.84 210 L877.84 218 H602.56 Z" class="box"/>
+<text x="740.20" y="214.00" text-anchor="middle" class="bus">E1</text>
+<path d="M880.84 210 L883.84 202 H913.00 L916.00 210 L913.00 218 H883.84 Z" class="box"/>
+<text x="898.42" y="214.00" text-anchor="middle" class="bus">—</text>
+<text x="8.00" y="237.00" text-anchor="start" class="label">s_pending_up(12)</text>
+<path d="M204 227 H880.84 V239 H916" class="wave"/>
+<text x="8.00" y="260.00" text-anchor="start" class="label">s_service_done(1)</text>
+<path d="M204 262 H863.26 V250 H880.84 V262 H916" class="wave"/>
+<text x="933.00" y="284.00" text-anchor="start" class="axis">ns</text>
+<text x="8.00" y="304.00" text-anchor="start" class="note">Janelas independentes. Em (b), a chamada fica pendente entre a liberação e o atendimento pela nova cabine.</text>
+</svg>

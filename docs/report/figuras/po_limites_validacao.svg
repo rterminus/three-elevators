@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="345" height="295" viewBox="0 0 345 295"
+     role="img" aria-labelledby="titre desc">
+  <title id="titre">Parte Operativa: limites de andar e códigos inválidos</title>
+  <desc id="desc">Três painéis obtidos do VCD do testbench unitário. As duas janelas do painel c têm eixos independentes e mostram a preservação do pedido local no andar 32.</desc>
+  <style>
+    text { font-family: "DejaVu Sans", sans-serif; fill: #111 }
+    .heading { font-size: 12px; font-weight: bold }
+    .label { font-family: "DejaVu Sans Mono", monospace; font-size: 10.3px }
+    .axis { font-size: 9.5px }
+    .value { font-size: 11px; font-weight: bold }
+    .wave { fill: none; stroke: #111; stroke-width: 1.25; stroke-linejoin: round }
+    .guide { fill: none; stroke: #777; stroke-width: .7; stroke-dasharray: 2 2 }
+    .frame { fill: none; stroke: #777; stroke-width: .65 }
+  </style>
+  <rect width="345" height="295" fill="#fff"/>
+<text x="4.00" y="13.00" class="heading" text-anchor="start">(a) Limite inferior</text>
+<text x="4.00" y="33.00" class="label" text-anchor="start">clk</text>
+<text x="4.00" y="52.00" class="label" text-anchor="start">cmd_dec_floor</text>
+<text x="4.00" y="71.00" class="label" text-anchor="start">current_floor</text>
+<path d="M119 20 V77 H319 V20" class="frame"/>
+<path d="M271.38 20 V77" class="guide"/>
+<path d="M128.52 77 v3" class="frame"/>
+<text x="128.52" y="90.00" class="axis" text-anchor="middle">90</text>
+<path d="M176.14 77 v3" class="frame"/>
+<text x="176.14" y="90.00" class="axis" text-anchor="middle">95</text>
+<path d="M223.76 77 v3" class="frame"/>
+<text x="223.76" y="90.00" class="axis" text-anchor="middle">100</text>
+<path d="M271.38 77 v3" class="frame"/>
+<text x="271.38" y="90.00" class="axis" text-anchor="middle">105</text>
+<path d="M319.00 77 v3" class="frame"/>
+<text x="319.00" y="90.00" class="axis" text-anchor="middle">110</text>
+<path d="M119 24 H128.52 V35 H176.14 V24 H223.76 V35 H271.38 V24 H319" class="wave"/>
+<path d="M119 54 H128.52 V43 H319" class="wave"/>
+<path d="M119.00 67.5 L121.00 60 H174.14 L176.14 67.5 L174.14 75 H121.00 Z" class="wave"/>
+<text x="147.57" y="71.00" class="value" text-anchor="middle">1</text>
+<path d="M176.14 67.5 L178.14 60 H317.00 L319.00 67.5 L317.00 75 H178.14 Z" class="wave"/>
+<text x="247.57" y="71.00" class="value" text-anchor="middle">0</text>
+<text x="342.00" y="90.00" class="axis" text-anchor="end">ns</text>
+<text x="4.00" y="101.00" class="heading" text-anchor="start">(b) Limite superior</text>
+<text x="4.00" y="121.00" class="label" text-anchor="start">clk</text>
+<text x="4.00" y="140.00" class="label" text-anchor="start">cmd_inc_floor</text>
+<text x="4.00" y="159.00" class="label" text-anchor="start">current_floor</text>
+<path d="M119 108 V165 H319 V108" class="frame"/>
+<path d="M266.37 108 V165" class="guide"/>
+<path d="M161.11 165 v3" class="frame"/>
+<text x="161.11" y="178.00" class="axis" text-anchor="middle">425</text>
+<path d="M213.74 165 v3" class="frame"/>
+<text x="213.74" y="178.00" class="axis" text-anchor="middle">430</text>
+<path d="M266.37 165 v3" class="frame"/>
+<text x="266.37" y="178.00" class="axis" text-anchor="middle">435</text>
+<path d="M319.00 165 v3" class="frame"/>
+<text x="319.00" y="178.00" class="axis" text-anchor="middle">440</text>
+<path d="M119 123 H161.11 V112 H213.74 V123 H266.37 V112 H319" class="wave"/>
+<path d="M119 131 H319" class="wave"/>
+<path d="M119.00 155.5 L121.00 148 H159.11 L161.11 155.5 L159.11 163 H121.00 Z" class="wave"/>
+<text x="140.05" y="159.00" class="value" text-anchor="middle">31</text>
+<path d="M161.11 155.5 L163.11 148 H317.00 L319.00 155.5 L317.00 163 H163.11 Z" class="wave"/>
+<text x="240.05" y="159.00" class="value" text-anchor="middle">32</text>
+<text x="342.00" y="178.00" class="axis" text-anchor="end">ns</text>
+<text x="4.00" y="189.00" class="heading" text-anchor="start">(c) Códigos de andar inválidos</text>
+<text x="4.00" y="209.00" class="label" text-anchor="start">local_req_floor</text>
+<text x="4.00" y="228.00" class="label" text-anchor="start">local_req_valid</text>
+<text x="4.00" y="247.00" class="label" text-anchor="start">invalid_floor_err</text>
+<text x="4.00" y="266.00" class="label" text-anchor="start">r_local_req(32)</text>
+<path d="M119 196 V272 H207 V196" class="frame"/>
+<path d="M142.16 196 V272" class="guide"/>
+<path d="M119.00 272 v3" class="frame"/>
+<text x="119.00" y="285.00" class="axis" text-anchor="middle">1520</text>
+<path d="M142.16 272 v3" class="frame"/>
+<text x="142.16" y="285.00" class="axis" text-anchor="middle">1525</text>
+<path d="M188.47 272 v3" class="frame"/>
+<text x="188.47" y="285.00" class="axis" text-anchor="middle">1535</text>
+<path d="M119.00 205.5 L121.00 198 H205.00 L207.00 205.5 L205.00 213 H121.00 Z" class="wave"/>
+<text x="163.00" y="209.00" class="value" text-anchor="middle">33</text>
+<path d="M119 219 H165.32 V230 H207" class="wave"/>
+<path d="M119 249 H142.16 V238 H188.47 V249 H207" class="wave"/>
+<path d="M119 257 H207" class="wave"/>
+<path d="M231 196 V272 H319 V196" class="frame"/>
+<path d="M254.16 196 V272" class="guide"/>
+<path d="M231.00 272 v3" class="frame"/>
+<text x="231.00" y="285.00" class="axis" text-anchor="middle">2120</text>
+<path d="M254.16 272 v3" class="frame"/>
+<text x="254.16" y="285.00" class="axis" text-anchor="middle">2125</text>
+<path d="M300.47 272 v3" class="frame"/>
+<text x="300.47" y="285.00" class="axis" text-anchor="middle">2135</text>
+<path d="M231.00 205.5 L233.00 198 H317.00 L319.00 205.5 L317.00 213 H233.00 Z" class="wave"/>
+<text x="275.00" y="209.00" class="value" text-anchor="middle">63</text>
+<path d="M231 219 H277.32 V230 H319" class="wave"/>
+<path d="M231 249 H254.16 V238 H300.47 V249 H319" class="wave"/>
+<path d="M231 257 H319" class="wave"/>
+<text x="342.00" y="285.00" class="axis" text-anchor="end">ns</text>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="241" viewBox="0 0 950 241" role="img">
+<title>C10 — Validação de chamadas externas</title>
+<rect width="950" height="241" fill="white"/>
+<style>
+      text{font-family:"DejaVu Sans",sans-serif;fill:#171717}
+      .heading{font-size:16px;font-weight:bold}.note{font-size:12px;fill:#404040}
+      .label,.bus{font-family:"DejaVu Sans Mono",monospace;font-size:13px}
+      .axis{font-size:12px}.grid{stroke:#d5d5d5;stroke-width:.8;fill:none}
+      .wave{stroke:#191919;stroke-width:1.25;stroke-linejoin:round;fill:none}
+      .box{stroke:#333;stroke-width:1;fill:#f0f3f3}
+      .event{stroke:#3c5963;stroke-width:1;stroke-dasharray:3 3;fill:none}
+      .eventtext{font-size:12px;fill:#304c56;font-weight:bold}
+      </style>
+<text x="8.00" y="20.00" text-anchor="start" class="heading">C10 · Rejeição de chamadas externas</text>
+<text x="8.00" y="39.00" text-anchor="start" class="note">Código fora da faixa (início da sequência)</text>
+<text x="535.00" y="39.00" text-anchor="start" class="note">Fim da sequência e sentidos proibidos nos extremos</text>
+<path d="M221.64 52 V193" class="grid"/>
+<text x="221.64" y="206.00" text-anchor="middle" class="axis">45</text>
+<path d="M309.82 52 V193" class="grid"/>
+<text x="309.82" y="206.00" text-anchor="middle" class="axis">55</text>
+<path d="M398.00 52 V193" class="grid"/>
+<text x="398.00" y="206.00" text-anchor="middle" class="axis">65</text>
+<path d="M486.18 52 V193" class="grid"/>
+<text x="486.18" y="206.00" text-anchor="middle" class="axis">75</text>
+<path d="M204 190 H495" class="grid"/>
+<text x="8.00" y="67.00" text-anchor="start" class="label">clk</text>
+<path d="M204 69 H221.64 V57 H265.73 V69 H309.82 V57 H353.91 V69 H398.00 V57 H442.09 V69 H486.18 V57 H495" class="wave"/>
+<text x="8.00" y="90.00" text-anchor="start" class="label">ext_call_valid</text>
+<path d="M204 92 H239.27 V80 H415.64 V92 H495" class="wave"/>
+<text x="8.00" y="113.00" text-anchor="start" class="label">ext_call_floor / dir</text>
+<path d="M204.00 109 L207.00 101 H236.27 L239.27 109 L236.27 117 H207.00 Z" class="box"/>
+<text x="221.64" y="113.00" text-anchor="middle" class="bus">—</text>
+<path d="M239.27 109 L242.27 101 H324.45 L327.45 109 L324.45 117 H242.27 Z" class="box"/>
+<text x="283.36" y="113.00" text-anchor="middle" class="bus">33↑</text>
+<path d="M327.45 109 L330.45 101 H412.64 L415.64 109 L412.64 117 H330.45 Z" class="box"/>
+<text x="371.55" y="113.00" text-anchor="middle" class="bus">33↓</text>
+<path d="M415.64 109 L418.64 101 H492.00 L495.00 109 L492.00 117 H418.64 Z" class="box"/>
+<text x="455.32" y="113.00" text-anchor="middle" class="bus">—</text>
+<text x="8.00" y="136.00" text-anchor="start" class="label">s_sched_err</text>
+<path d="M204 138 H309.82 V126 H486.18 V138 H495" class="wave"/>
+<text x="8.00" y="159.00" text-anchor="start" class="label">s_pending_up</text>
+<path d="M204.00 155 L207.00 147 H492.00 L495.00 155 L492.00 163 H207.00 Z" class="box"/>
+<text x="349.50" y="159.00" text-anchor="middle" class="bus">0</text>
+<text x="8.00" y="182.00" text-anchor="start" class="label">s_pending_down</text>
+<path d="M204.00 178 L207.00 170 H492.00 L495.00 178 L492.00 186 H207.00 Z" class="box"/>
+<text x="349.50" y="182.00" text-anchor="middle" class="bus">0</text>
+<text x="512.00" y="206.00" text-anchor="start" class="axis">ns</text>
+<path d="M545.98 52 V193" class="grid"/>
+<text x="545.98" y="206.00" text-anchor="middle" class="axis">945</text>
+<path d="M610.90 52 V193" class="grid"/>
+<text x="610.90" y="206.00" text-anchor="middle" class="axis">955</text>
+<path d="M675.81 52 V193" class="grid"/>
+<text x="675.81" y="206.00" text-anchor="middle" class="axis">965</text>
+<path d="M740.73 52 V193" class="grid"/>
+<text x="740.73" y="206.00" text-anchor="middle" class="axis">975</text>
+<path d="M805.64 52 V193" class="grid"/>
+<text x="805.64" y="206.00" text-anchor="middle" class="axis">985</text>
+<path d="M870.56 52 V193" class="grid"/>
+<text x="870.56" y="206.00" text-anchor="middle" class="axis">995</text>
+<path d="M533 190 H916" class="grid"/>
+<path d="M533 69 H545.98 V57 H578.44 V69 H610.90 V57 H643.36 V69 H675.81 V57 H708.27 V69 H740.73 V57 H773.19 V69 H805.64 V57 H838.10 V69 H870.56 V57 H903.02 V69 H916" class="wave"/>
+<path d="M533 92 H558.97 V80 H818.63 V92 H916" class="wave"/>
+<path d="M533.00 109 L536.00 101 H555.97 L558.97 109 L555.97 117 H536.00 Z" class="box"/>
+<text x="545.98" y="113.00" text-anchor="middle" class="bus">—</text>
+<path d="M558.97 109 L561.97 101 H620.88 L623.88 109 L620.88 117 H561.97 Z" class="box"/>
+<text x="591.42" y="113.00" text-anchor="middle" class="bus">63↑</text>
+<path d="M623.88 109 L626.88 101 H685.80 L688.80 109 L685.80 117 H626.88 Z" class="box"/>
+<text x="656.34" y="113.00" text-anchor="middle" class="bus">63↓</text>
+<path d="M688.80 109 L691.80 101 H750.71 L753.71 109 L750.71 117 H691.80 Z" class="box"/>
+<text x="721.25" y="113.00" text-anchor="middle" class="bus">0↓</text>
+<path d="M753.71 109 L756.71 101 H815.63 L818.63 109 L815.63 117 H756.71 Z" class="box"/>
+<text x="786.17" y="113.00" text-anchor="middle" class="bus">32↑</text>
+<path d="M818.63 109 L821.63 101 H913.00 L916.00 109 L913.00 117 H821.63 Z" class="box"/>
+<text x="867.31" y="113.00" text-anchor="middle" class="bus">—</text>
+<path d="M533 126 H545.98 V138 H610.90 V126 H870.56 V138 H916" class="wave"/>
+<path d="M533.00 155 L536.00 147 H913.00 L916.00 155 L913.00 163 H536.00 Z" class="box"/>
+<text x="724.50" y="159.00" text-anchor="middle" class="bus">0</text>
+<path d="M533.00 178 L536.00 170 H913.00 L916.00 178 L913.00 186 H536.00 Z" class="box"/>
+<text x="724.50" y="182.00" text-anchor="middle" class="bus">0</text>
+<text x="933.00" y="206.00" text-anchor="start" class="axis">ns</text>
+<text x="8.00" y="229.00" text-anchor="start" class="note">Recortes independentes. O erro de hall é amostrado por borda e pode permanecer alto com rejeições consecutivas.</text>
+</svg>
