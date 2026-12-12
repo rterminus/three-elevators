@@ -1,49 +1,49 @@
-Simulação do controlador dos três elevadores
+TP2 — Comandos de simulação e verificação
 
-Pré-requisitos
+Requisitos
   Python 3.10 ou posterior.
-  GHDL com suporte a referências hierárquicas VHDL-2008.
-  A suíte foi exercitada com GHDL 6.1.0, backend mcode, no Windows.
-  Coloque o GHDL no PATH ou use --ghdl CAMINHO. A variável GHDL também é aceita.
+  GHDL 6.1.0 com backend mcode, disponível no PATH.
+  GTKWave para abrir os GHW e VCD, opcional para executar os testes.
 
-Execute a partir da raiz do projeto
-  python sim/run.py analyze
-  python sim/run.py test
-  python sim/run.py test --scenario 8
-  python sim/run.py test-unit
+Na raiz do pacote
+  ghdl --version
+  python3 sim/run.py analyze
+  python3 sim/run.py test-unit
+  python3 sim/run.py test
 
-O código é analisado na ordem pacote, parte operativa, parte de controle,
-controlador local, escalonador e controlador do prédio. O runner cria uma
-biblioteca de trabalho temporária para cada execução. O modo test usa
---assert-level=error e executa cada cenário em uma simulação independente.
-Um código de saída 0 indica aprovação. O runner registra teste ausente ou
-erro de compilação como bloqueio e executa os demais casos independentes.
+Cenário isolado de limites e entradas inválidas
+  python3 sim/run.py test --scenario 10
+
+Para selecionar outro executável, use --ghdl CAMINHO ou a variável GHDL.
+No Windows, substitua python3 por python se necessário.
+
+O modo analyze verifica a compilação e a elaboração do building_controller.
+O runner analisa pacote, PO, PC, controlador local, escalonador e controlador
+do edifício nessa ordem. Cada invocação cria uma biblioteca temporária limpa.
+Os testes usam VHDL-2008, --assert-level=error e limite de execução.
+O comando retorna código diferente de zero se houver falhas ou bloqueios.
 
 Saídas
-  sim/logs/<execução>/resultado.md     resumo, logs e SHA-256 das fontes
-  sim/logs/<execução>/C01.log          log individual, com o comando efetivo
-  sim/waveforms/<execução>/C01.ghw     onda com tipos VHDL, para abrir no GTKWave
-  sim/waveforms/<execução>/C01.vcd     sinais compatíveis com VCD, para as figuras
+  sim/logs/<execução>/resultado.md    resumo com SHA-256 do VHDL analisado
+  sim/logs/<execução>/*.log           comandos, versão e saídas do simulador
+  sim/waveforms/<execução>/*.ghw      ondas com tipos VHDL para GTKWave
+  sim/waveforms/<execução>/*.vcd      ondas em formato VCD
+  sim/imagens_de_forma_de_onda/      recortes selecionados no pacote de entrega
 
-Figuras para o relatório
-  Use GTKWave 3 com suporte a Tcl, Ghostscript e Pillow (python -m pip install Pillow).
-  A exportação abre o GHW no GTKWave, gera um PostScript e converte em PNG.
-  Informe os executáveis com --gtkwave e --ghostscript se estiverem fora do PATH.
+Síntese opcional — exemplo em shell POSIX, na raiz do pacote
+  (
+    set -eu
+    workdir=$(mktemp -d)
+    ghdl -a --std=08 --workdir="$workdir" \
+      src/elevator_pkg.vhd src/elevator_datapath.vhd \
+      src/elevator_control_unit.vhd src/elevator_controller.vhd \
+      src/global_scheduler.vhd src/building_controller.vhd
+    for entity in elevator_datapath elevator_control_unit elevator_controller \
+                  global_scheduler building_controller; do
+      ghdl --synth --std=08 --workdir="$workdir" "$entity" > "$workdir/$entity.net.vhd"
+    done
+    printf 'Netlists em %s\n' "$workdir"
+  )
 
-  python sim/exportar_capturas.py sim/waveforms/<execução>/C02.ghw --scenario 2 --from-ns 30 --to-ns 265 --output docs/report/figuras/C02.png
-
-O exemplo reproduz a janela da rodada integrada com a PO. Selecione os tempos do
-trecho relevante na rodada que for usar. O exportador aceita os cenários
-2, 6, 8, 10 e 12. Identifique as figuras de cenários reprovados como
-diagnóstico. O renderizador VCD sim/capture.py continua disponível para
-diagnóstico rápido e aceita os mesmos números de cenário.
-
-Para o recorte de diagnóstico do cenário 10, a asserção interrompeu a rodada
-principal em 976 ns. Para registrar a transição no GHW, o mesmo testbench
-foi executado até 990 ns com --assert-level=none --stop-time=990ns.
-Só a captura de diagnóstico usa essa execução estendida.
-
-Antes de entregar, copie as fontes, testbenches e scripts para uma pasta
-limpa, rode analyze e test, e inclua os logs e as ondas da rodada aprovada no
-pacote. Os logs e as ondas estão excluídos do Git e devem ser incluídos no
-arquivo compactado caso ele seja gerado a partir apenas dos arquivos rastreados.
+Ao integrar ou escrever uma bancada, mantenha reset em '1' durante pelo
+menos uma borda de subida de clk. Consulte a semântica de start no README.

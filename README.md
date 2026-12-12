@@ -1,182 +1,227 @@
-# Controlador de Três Elevadores
+# Controlador de três elevadores em VHDL
 
-## Compilar e simular o prédio
+**Trabalho Prático 2 — Circuitos Lógicos**
 
-Use Python 3.10 ou posterior com GHDL. A suíte foi executada com GHDL 6.1.0, backend mcode, em VHDL-2008. Se o executável estiver fora do PATH, use a variável de ambiente GHDL ou passe o caminho com --ghdl.
+Universidade Federal do Rio Grande do Norte (UFRN)  
+Instituto Metrópole Digital (IMD) — 2026
 
-~~~sh
-python sim/run.py analyze
-python sim/run.py test
-python sim/run.py test --scenario 8
-python sim/run.py test-unit
-~~~
+## Integrantes
 
-O Makefile oferece os atalhos make analyze, make test, make test CASE=8 e make test-unit. Os logs e o resumo de cada rodada ficam em sim/logs/<execução> e as ondas em sim/waveforms/<execução>. Um teste que falha ou fica bloqueado faz o comando retornar código diferente de zero.
-
-Veja [os comandos de simulação e captura](sim/scripts_de_simulacao.txt) e [a seção de integração e verificação para o relatório](docs/report/secao_integrante4.md).
-
-### Atribuições externas durante a manutenção
-
-`building_controller.out_of_service(i)` chega à PC, à PO e ao escalonador.
-Na borda que amostra a manutenção, a PO limpa seus dois vetores externos e
-ignora qualquer atribuição em trânsito. O escalonador torna a cabine
-inelegível e libera suas atribuições, mantendo os pedidos de hall pendentes
-para novo despacho. A limpeza não altera `r_local_req`, que continua
-aceitando pedidos locais. O reset global tem prioridade sobre a manutenção.
-
-Em operação, uma atribuição em trânsito para o andar cuja abertura é
-confirmada na mesma borda já conta como atendida no escalonador. O controlador
-local impede que esse pulso volte a registrar o pedido na PO. Os demais
-pedidos simultâneos continuam sendo registrados normalmente.
-
-`elevator_datapath` e `global_scheduler` têm a entrada `out_of_service` com
-valor padrão inativo. As portas públicas do prédio e do controlador local
-mantêm suas interfaces. Além da rajada original, o cenário C08 verifica a
-reatribuição, o retorno antes e depois do atendimento, a concorrência com o
-despacho e os dois sentidos de uma chamada no mesmo andar.
-
-## Relatório em Typst
-
-O [arquivo principal](docs/report/main.typ) usa o modelo IEEE do relatório anterior. Execute o comando abaixo a partir da raiz do repositório. Para reproduzir a tipografia do modelo, instale as fontes TeX Gyre Termes e TeX Gyre Cursor ou forneça a pasta das fontes com `--font-path`.
-
-~~~sh
-typst compile --root . docs/report/main.typ relatorio-rascunho.pdf
-~~~
-
-O fonte inclui os resultados da rodada com a Parte Operativa integrada e indica onde inserir as seções dos integrantes 1, 2 e 3. O PDF de entrega será gerado depois da consolidação das seções e da validação final.
-
-## Contrato do Controlador Local e PC (Integrante 2)
-
-> **Situação:** as interfaces de `elevator_control_unit` e `elevator_controller` estão congeladas, e a `architecture rtl` da PC (`src/elevator_control_unit.vhd`) está implementada. Com a PO de `src/elevator_datapath.vhd`, o testbench `tb/tb_elevator_controller.vhd` passa em todos os cenários: 1, 2, 3, 4 e a parte local do 10.
-
-**Arquivos do Integrante 2:**
-
-| Arquivo | Conteúdo |
+| Nome | Matrícula |
 |---|---|
-| [docs/diagrams/fsm_elevator.md](docs/diagrams/fsm_elevator.md) | Especificação completa da FSM: transições, ações por estado e exemplo ciclo a ciclo |
-| [docs/diagrams/fsm_elevator.png](docs/diagrams/fsm_elevator.png) | Diagrama final de estados, gerado a partir de [docs/diagrams/fsm_elevator.dot](docs/diagrams/fsm_elevator.dot) |
-| [src/elevator_control_unit.vhd](src/elevator_control_unit.vhd) | PC do elevador (`architecture rtl`) |
-| [src/elevator_controller.vhd](src/elevator_controller.vhd) | Controlador local: liga a PO e a PC |
-| [tb/tb_elevator_controller.vhd](tb/tb_elevator_controller.vhd) | Testbench do controlador local (ver [Testbench do controlador local](#testbench-do-controlador-local)) |
-| [docs/diagrams/fsm_elevator_artigo.dot](docs/diagrams/fsm_elevator_artigo.dot) | Versão compacta do diagrama para o relatório (figura `fsm_pc.svg`) |
-| [scripts/waveforms/generate_local_controller_waveform.py](scripts/waveforms/generate_local_controller_waveform.py) | Gera a forma de onda do cenário 2 para o relatório (figura `onda_pc.svg`) |
-| `controle-local.typ`, no projeto Typst do grupo | Seção "Parte de Controle e controlador local" do relatório |
+| Acírio Gabriel Ferreira Barbosa | 20250028642 |
+| Luiz Renan da Silva Pontes | 20250031601 |
+| Pedro Lúcio de Azevedo | 20250036831 |
+| Ramon Cândido Jales de Barros | 20230005909 |
 
-### Interfaces congeladas
+## Sobre o projeto
 
-Nenhuma porta abaixo deve mudar. As duas entidades já estão instanciadas e ligadas em `src/elevator_controller.vhd` e `src/building_controller.vhd`.
+O projeto implementa, em VHDL, um sistema digital de controle para três elevadores independentes em um edifício de 33 andares, numerados de 0 a 32.
 
-#### `elevator_control_unit`: PC ↔ PO
+Cada cabine recebe solicitações internas de destino, enquanto um escalonador global distribui as chamadas externas de subida e descida entre os elevadores disponíveis.
 
-| Grupo | Porta | Dir. | Tipo | Significado |
-|---|---|---|---|---|
-| Controle | `clk` | in | `std_logic` | Clock (borda de subida) |
-| | `reset` | in | `std_logic` | Síncrono, ativo em `'1'` |
-| | `start` | in | `std_logic` | Habilita a operação (nível) |
-| | `out_of_service` | in | `std_logic` | Manutenção |
-| Status da PO | `current_floor` | in | `floor_valid_t` | Andar atual |
-| | `current_dir` | in | `direction_t` | Direção registrada na PO |
-| | `has_req_here` | in | `std_logic` | Existe pedido no andar atual |
-| | `has_req_above` | in | `std_logic` | Existe pedido acima |
-| | `has_req_below` | in | `std_logic` | Existe pedido abaixo |
-| | `door_timer_done` | in | `std_logic` | Fim do tempo de porta aberta |
-| Comandos para a PO | `cmd_inc_floor` | out | `std_logic` | Sobe 1 andar na próxima borda |
-| | `cmd_dec_floor` | out | `std_logic` | Desce 1 andar na próxima borda |
-| | `cmd_set_dir` | out | `direction_t` | Direção a carregar |
-| | `cmd_load_dir` | out | `std_logic` | Carrega `cmd_set_dir` na próxima borda |
-| | `cmd_clear_floor` | out | `std_logic` | Apaga o pedido de `current_floor` |
-| | `cmd_door_cnt_rst` | out | `std_logic` | Zera o contador da porta |
-| | `cmd_door_cnt_en` | out | `std_logic` | Habilita a contagem da porta |
-| Saídas externas | `fsm_state` | out | `elevator_state_t` | Estado atual da FSM |
-| | `service_done` | out | `std_logic` | Pulso de 1 ciclo: atendimento concluído |
-| | `serviced_floor` | out | `floor_valid_t` | Andar atendido (válido com `service_done = '1'`) |
-| | `serviced_dir` | out | `direction_t` | Direção atendida (válida com `service_done = '1'`) |
+A implementação utiliza uma arquitetura modular baseada na separação entre Parte Operativa (PO) e Parte de Controle (PC).
 
-#### `elevator_controller`: Elevador ↔ Escalonador/Top-level
+### Funcionalidades
 
-| Porta | Dir. | Tipo | Ligação em `building_controller` | Vai/vem de |
-|---|---|---|---|---|
-| `clk`, `reset`, `start` | in | `std_logic` | portas do top-level | PO e PC (`start` só PC) |
-| `out_of_service` | in | `std_logic` | `out_of_service(i)` | PC |
-| `local_req_floor` | in | `floor_raw_t` | `local_req_floor` (barramento comum aos 3) | PO |
-| `local_req_valid` | in | `std_logic` | demux de `local_req_valid` por `local_req_elev` | PO |
-| `ext_assign_floor` | in | `floor_valid_t` | `global_scheduler.assign_floor(i)` | PO |
-| `ext_assign_dir` | in | `direction_t` | `global_scheduler.assign_dir(i)` | PO |
-| `ext_assign_valid` | in | `std_logic` | `global_scheduler.assign_valid(i)` | PO |
-| `current_floor` | out | `floor_valid_t` | `elev_floor(i)` | PO |
-| `current_dir` | out | `direction_t` | `elev_dir(i)` | PO |
-| `fsm_state` | out | `elevator_state_t` | `elev_state(i)` | PC |
-| `service_done` | out | `std_logic` | `elev_service_done(i)` | PC |
-| `serviced_floor` | out | `floor_valid_t` | `elev_serviced_flr(i)` | PC |
-| `serviced_dir` | out | `direction_t` | `elev_serviced_dir(i)` | PC |
-| `invalid_floor_err` | out | `std_logic` | OR em `invalid_floor_err` do top-level | PO |
+- Registro de múltiplas solicitações locais e externas.
+- Movimentação independente das três cabines.
+- Controle dos estados e da temporização das portas.
+- Política local de movimento baseada em varredura (SCAN).
+- Escalonamento global por prioridade e distância.
+- Desempate determinístico pelo menor índice da cabine.
+- Envelhecimento de chamadas para mitigar *starvation*.
+- Tratamento de manutenção e reatribuição de chamadas.
+- Validação dos códigos de andar e dos limites do edifício.
 
-### Decisões de comportamento fechadas
+## Organização do projeto
 
-- **`reset`:** síncrono e ativo em `'1'`. Leva a FSM para `ST_IDLE`.
-- **`start`:** enquanto estiver em `'0'`, a FSM permanece em `ST_IDLE` sem emitir comandos de movimento ou de porta. Em `'1'`, opera normalmente.
-- **Movimento:** `cmd_inc_floor` e `cmd_dec_floor` valem 1 andar por ciclo de clock. A PO garante o travamento nos limites 0 e 32.
-- **Sequência de porta:**
-  1. `ST_DOOR_OPENING`, 1 ciclo: ativa `cmd_door_cnt_rst` e `cmd_clear_floor`.
-  2. `ST_DOOR_OPEN`: mantém `cmd_door_cnt_en` até `door_timer_done = '1'`.
-  3. `ST_DOOR_CLOSING`, 1 ciclo: fecha a porta e decide a próxima direção.
-- **Confirmação ao escalonador:** `service_done` é um pulso de 1 ciclo em `ST_DOOR_OPENING`, com `serviced_floor <= current_floor` e `serviced_dir <= current_dir`.
-- **Manutenção:** com `out_of_service = '1'`, a FSM entra em `ST_OUT_OF_SERVICE` com todos os comandos zerados. Volta para `ST_IDLE` quando `out_of_service = '0'`.
+| Diretório ou arquivo | Conteúdo |
+|---|---|
+| `src/` | Módulos VHDL do sistema. |
+| `tb/` | Testbenches unitários e integrado. |
+| `sim/run.py` | Compilação e execução automatizada dos testes. |
+| `sim/scripts_de_simulacao.txt` | Comandos detalhados de simulação e síntese. |
+| `sim/logs/` | Resultados das execuções. |
+| `sim/waveforms/` | Formas de onda em GHW e VCD. |
+| `sim/scripts/` | Ferramentas auxiliares de geração de figuras, disponíveis no repositório de desenvolvimento. |
+| `docs/` | Documentação técnica do projeto. |
 
-### Detalhes definidos na especificação da FSM
+## Arquitetura
 
-Estes pontos completam as decisões acima. Estão detalhados em [docs/diagrams/fsm_elevator.md](docs/diagrams/fsm_elevator.md).
+| Módulo | Responsabilidade |
+|---|---|
+| `elevator_pkg.vhd` | Tipos, constantes e funções compartilhados. |
+| `elevator_datapath.vhd` | Registradores, circuitos operadores, solicitações e temporização da porta. |
+| `elevator_control_unit.vhd` | Máquina de estados responsável pelo movimento e atendimento da cabine. |
+| `elevator_controller.vhd` | Integração entre PO e PC e confirmação dos atendimentos. |
+| `global_scheduler.vhd` | Registro, seleção, atribuição e baixa das chamadas externas. |
+| `building_controller.vhd` | Integração dos três controladores locais e do escalonador global. |
 
-- **Prioridade em todos os estados:** primeiro `reset = '1'`, depois `out_of_service = '1'`, depois `start = '0'` e, por último, as transições locais. Comandos e `service_done` só saem quando `reset = '0'`, `out_of_service = '0'` e `start = '1'`.
-- **`start = '0'` no meio da operação:** leva qualquer estado para `ST_IDLE`. Os pedidos continuam guardados na PO.
-- **Política de movimento:**
-  - continua subindo enquanto `has_req_above = '1'` e continua descendo enquanto `has_req_below = '1'`;
-  - para em todo andar com `has_req_here = '1'`;
-  - só inverte o sentido quando não há mais pedidos à frente;
-  - volta para `ST_IDLE` quando não há pedidos;
-  - partindo de `ST_IDLE` com pedidos acima e abaixo, sobe primeiro.
-- **Direção:** `cmd_set_dir` carrega a direção do próximo estado. Assim, `current_dir` vale `DIR_UP` em `ST_MOVING_UP`, `DIR_DOWN` em `ST_MOVING_DOWN` e `DIR_IDLE` em `ST_IDLE`.
-- **Reabertura:** se, em `ST_DOOR_CLOSING`, houver pedido novo no mesmo andar (`has_req_here = '1'`), a FSM volta para `ST_DOOR_OPENING` e emite outro `service_done`.
+### Política de movimento local
 
-### O que a PC espera da PO (Integrante 1)
+Cada elevador mantém o sentido de deslocamento enquanto houver solicitações à frente. Na ausência desses pedidos, pode inverter o sentido ou retornar ao estado de repouso.
 
-1. **Status combinacionais:** `has_req_here`, `has_req_above`, `has_req_below` e `door_timer_done` devem ser calculados combinacionalmente a partir dos registradores da PO, no mesmo ciclo. Com 1 ciclo de atraso, a cabine passaria do andar de destino.
-2. **Sem laço combinacional:** esses status não podem depender combinacionalmente dos `cmd_*`. Algumas saídas da PC dependem dos status no mesmo ciclo, então isso criaria um laço.
-3. **Andar:** `cmd_inc_floor`/`cmd_dec_floor` somam ou subtraem 1 de `current_floor` na borda de subida, com saturação em 0 e 32.
-4. **Direção:** `cmd_load_dir = '1'` carrega `cmd_set_dir` na borda. `current_dir` é a saída desse registrador.
-5. **Limpeza de pedido:** `cmd_clear_floor = '1'` apaga o pedido de `current_floor`. Se um pedido novo para o mesmo andar chegar na mesma borda, recomendamos que o registro vença a limpeza; a FSM reabre a porta em `ST_DOOR_CLOSING`.
-6. **Contador da porta:** `cmd_door_cnt_rst` zera, `cmd_door_cnt_en` incrementa e `door_timer_done = '1'` indica que o limite foi atingido.
-7. **Reset:** recomendamos usar a mesma convenção da PC (síncrono, ativo em `'1'`), com `current_floor = 0`, `current_dir = DIR_IDLE`, pedidos zerados e contador zerado.
+### Política de escalonamento global
 
-### Avisos ao escalonador (Integrante 3)
+A seleção de cabines segue três níveis de prioridade:
 
-- **Leitura:** `service_done` dura 1 ciclo. Leia `serviced_floor` e `serviced_dir` somente nesse ciclo.
-- **⚠️ Atendimento parado:** quando o elevador atende parado no mesmo andar (`ST_IDLE` → `ST_DOOR_OPENING`), `serviced_dir` será `DIR_IDLE`. O escalonador precisa decidir qual pendência limpar nesse caso, por exemplo consultando o registro de chamadas atribuídas àquele elevador.
-- **Direção de deslocamento:** `serviced_dir` é a direção em que o elevador estava se movendo, não a direção da chamada de hall. Exemplo: uma chamada de descida no andar 10, atendida por um elevador que subia e tinha o 10 como último pedido, gera `serviced_dir = DIR_UP`.
-- **Confirmações extras:** `service_done` também acontece em paradas causadas só por chamada de cabine (andares que o escalonador não atribuiu) e pode se repetir para o mesmo andar (reabertura). O escalonador deve aceitar `service_done` sem pendência correspondente.
-- **Manutenção:** não atribua chamadas a elevador com `fsm_state = ST_OUT_OF_SERVICE`. Ao sair da manutenção, ele volta em `ST_IDLE`.
+1. Cabine parada no andar solicitado.
+2. Cabine em movimento compatível com a chamada.
+3. Demais cabines disponíveis.
 
-### Testbench do controlador local
+A função de custo é definida por:
 
-`tb/tb_elevator_controller.vhd` testa o `elevator_controller` (PO + PC) só pelas portas. Cobre os cenários 1 (inicialização), 2 (pedido local para o andar 10), 3 (pedidos para 5, 12 e 20), 4 (pedidos em direções opostas) e a parte local do cenário 10 (andares 0 e 32 e pedidos inválidos 33 e 63). Um processo monitor confere regras em todo ciclo, por exemplo: no máximo 1 andar por ciclo e `service_done` só em `ST_DOOR_OPENING`.
+**C = 33p + d**
+
+Em que `p` representa o nível de prioridade (0, 1 ou 2) e `d` representa a distância entre a cabine e o andar solicitado.
+
+Em caso de empate, é escolhida a cabine de menor índice. Cabines em manutenção são excluídas da seleção.
+
+Chamadas não atribuídas acumulam idade, permitindo priorizar solicitações antigas. Esse mecanismo reduz o risco de *starvation*, sem estabelecer uma garantia formal de tempo máximo de espera.
+
+## Requisitos de software
+
+| Ferramenta | Versão ou finalidade |
+|---|---|
+| GHDL | 6.1.0, backend mcode |
+| VHDL | Padrão VHDL-2008 |
+| Python | 3.10 ou posterior |
+| GTKWave | Visualização das formas de onda (opcional) |
+
+## Compilação e execução
+
+Na raiz do projeto, execute:
 
 ```sh
-ghdl -a --std=08 src/elevator_pkg.vhd src/elevator_datapath.vhd src/elevator_control_unit.vhd src/elevator_controller.vhd tb/tb_elevator_controller.vhd
-ghdl -e --std=08 tb_elevator_controller
-ghdl -r --std=08 tb_elevator_controller --wave=sim/waveforms/tb_elevator_controller.ghw
+ghdl --version
 ```
 
-A simulação termina com `Simulacao concluida com sucesso.` ou informa o número de falhas e sai com código diferente de zero. Com a PO atual, termina com sucesso em 3591 ns. Da PO, o testbench aceita qualquer tempo de porta de até 1000 ciclos e `invalid_floor_err` combinacional ou registrado.
-
-As figuras da seção do relatório saem desta simulação e do diagrama compacto. O script usa o `ghwdump`, que acompanha o GHDL, e o matplotlib. No diagrama, o `sed` só afasta um rótulo que o `dot` sobrepõe a um laço, e o `neato -n2` desenha com as posições calculadas pelo `dot`.
+Para analisar e elaborar o projeto:
 
 ```sh
-python3 scripts/waveforms/generate_local_controller_waveform.py --ghw sim/waveforms/tb_elevator_controller.ghw --output sim/waveforms/images/controlador_local_c02
-dot -Tdot docs/diagrams/fsm_elevator_artigo.dot | sed 's/lp="35,106.5"/lp="45,90"/' | neato -n2 -Tsvg:cairo -o fsm_pc.svg
+python3 sim/run.py analyze
 ```
 
-### Decisões resolvidas após a Etapa 3
+Para executar os testbenches unitários:
 
-- **Simulação com a PO real:** a PO de `src/elevator_datapath.vhd` foi implementada pelo Integrante 1, e o testbench do controlador local passa com ela.
-- **Tempo de porta:** `DOOR_OPEN_TIME = 3` em `elevator_pkg.vhd`. A porta fica 4 ciclos em `ST_DOOR_OPEN`: 3 com contagem e 1 com `door_timer_done = '1'`.
-- **Pedidos durante a manutenção:** a PO descarta as chamadas externas e preserva os pedidos locais, e o escalonador libera as atribuições da cabine. Os detalhes estão em [Atribuições externas durante a manutenção](#atribuições-externas-durante-a-manutenção).
+```sh
+python3 sim/run.py test-unit
+```
+
+Para executar os 12 cenários integrados:
+
+```sh
+python3 sim/run.py test
+```
+
+Para executar um cenário específico, como o C10:
+
+```sh
+python3 sim/run.py test --scenario 10
+```
+
+O runner utiliza bibliotecas de trabalho temporárias e limpas.
+
+Caso o GHDL não esteja disponível no `PATH`, indique o executável pela opção `--ghdl` ou pela variável de ambiente `GHDL`.
+
+No Windows, utilize `python` caso o comando `python3` não esteja disponível.
+
+As instruções complementares, incluindo os comandos de síntese lógica, estão disponíveis em [sim/scripts_de_simulacao.txt](sim/scripts_de_simulacao.txt).
+
+## Reset e habilitação
+
+### Reset
+
+O sinal `reset` é ativo em nível alto.
+
+A PO e a PC locais utilizam reset síncrono, enquanto o escalonador utiliza reset assíncrono.
+
+Para assegurar a reinicialização coerente do sistema, mantenha `reset = '1'` durante pelo menos uma borda de subida de `clk`, com a entrada estável ao redor dessa borda.
+
+Pulsos inteiramente entre bordas podem reinicializar o escalonador sem reinicializar os controladores locais.
+
+### Start
+
+O sinal `start` funciona como uma habilitação por nível.
+
+- Com `start = '1'`, o sistema processa normalmente as solicitações, respeitando as condições de reset e manutenção.
+- Com `start = '0'`, o controle local inibe comandos e confirmações, levando as cabines disponíveis ao estado `ST_IDLE` na próxima borda de subida.
+- Os pedidos registrados são preservados e novas solicitações válidas podem ser registradas.
+- Uma rodada de despacho global já iniciada pode ser concluída mesmo após a desativação de `start`.
+
+Ao reabilitar `start`, o sistema retoma o processamento das solicitações pendentes.
+
+## Verificação funcional
+
+O projeto utiliza testbenches com verificações automáticas por meio de instruções `assert`.
+
+### Testbenches unitários
+
+| Testbench | Resultado |
+|---|---|
+| `tb_elevator_datapath.vhd` | Aprovado |
+| `tb_elevator_controller.vhd` | Aprovado |
+| `tb_global_scheduler.vhd` | Aprovado |
+
+### Cenários integrados
+
+Os cenários são executados pelo `tb_building_controller.vhd`.
+
+| Cenário | Funcionalidade verificada | Resultado |
+|---|---|---|
+| C01 | Reset e inicialização | Aprovado |
+| C02 | Solicitação local simples | Aprovado |
+| C03 | Múltiplas solicitações locais | Aprovado |
+| C04 | Mudança de direção | Aprovado |
+| C05 | Atendimento no mesmo andar | Aprovado |
+| C06 | Escolha por proximidade | Aprovado |
+| C07 | Escolha por direção compatível | Aprovado |
+| C08 | Concorrência, manutenção e reatribuição | Aprovado |
+| C09 | Desempate entre elevadores | Aprovado |
+| C10 | Limites de andar e entradas inválidas | Aprovado |
+| C11 | Inserção de pedidos durante a operação | Aprovado |
+| C12 | Atendimento de chamada distante sob concorrência | Aprovado |
+
+### Resumo dos resultados
+
+| Verificação | Resultado |
+|---|---:|
+| Testbenches unitários | 3/3 |
+| Cenários integrados | 12/12 |
+| Casos dirigidos da política hierárquica | 14/14 |
+| Verificações adicionais dos estados de porta | 6/6 |
+| Síntese lógica das entidades | 5/5 |
+
+A síntese foi realizada com `ghdl --synth`. Não foi realizada implementação física em FPGA.
+
+## Logs e formas de onda
+
+Cada execução gera um diretório identificado em:
+
+- `sim/logs/`
+- `sim/waveforms/`
+
+O arquivo `resultado.md` de cada rodada apresenta o resumo dos testes e indica a localização das evidências experimentais.
+
+Os arquivos `.ghw` e `.vcd` podem ser abertos no GTKWave para análise dos sinais.
+
+No pacote de entrega, `sim/imagens_de_forma_de_onda/` reúne as capturas selecionadas para a documentação do sistema.
+
+As ferramentas auxiliares de geração de figuras estão documentadas em `sim/scripts/README.md` no repositório de desenvolvimento. Elas não são necessárias para executar os testbenches.
+
+## Limitações
+
+- O movimento das cabines e a temporização das portas utilizam modelos simplificados.
+- As interfaces recebem solicitações de forma serializada.
+- O escalonador não considera a quantidade de pedidos atribuídos a cada cabine nem prioridades especiais de atendimento.
+- Chamadas de sentidos opostos atribuídas à mesma cabine no mesmo andar podem ser baixadas conjuntamente.
+- O mecanismo de envelhecimento não estabelece uma garantia formal de ausência de *starvation*.
+- A validação restringe-se à simulação funcional e à síntese lógica, sem avaliação física em FPGA.
+
+## Relatório técnico
+
+O relatório apresenta a arquitetura, os diagramas, as interfaces, os algoritmos, os resultados experimentais e a discussão das limitações da implementação.
+
+- Fontes Typst: `docs/report/`, no repositório de desenvolvimento.
+- Relatório em PDF: `docs/relatorio.pdf`, no pacote de entrega.
