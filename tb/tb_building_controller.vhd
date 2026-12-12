@@ -89,7 +89,7 @@ begin
             invalid_floor_err => invalid_error
         );
 
-    -- Leitura somente. O DUT vem antes do processo para que os sinais ja estejam elaborados.
+    -- Os aliases de leitura observam sinais internos da instância já elaborada.
     monitor : process
         alias assign_valid is << signal .tb_building_controller.dut.s_assign_valid : elevator_bits_t >>;
         alias assign_floor is << signal .tb_building_controller.dut.s_assign_floor : floor_array_t >>;
@@ -149,7 +149,7 @@ begin
             acknowledged := (others => (others => false));
             groups := 0;
 
-            -- O escalonador recebe a confirmacao na borda que encerra a abertura.
+            -- O escalonador amostra a confirmação na borda que encerra a abertura.
             for e in elevator_index_t loop
                 assert not (inc(e) = '1' and dec(e) = '1')
                     report "Comandos de movimento opostos para E" & integer'image(e) severity failure;
@@ -203,7 +203,7 @@ begin
                 end if;
             end if;
 
-            -- As atribuicoes, pendencias e posicoes novas estabilizam apos a borda.
+            -- As verificações aguardam a atualização dos sinais após a borda.
             wait for 1 ns;
             assert pending_down(MIN_FLOOR) = '0'
                 report "O escalonador registrou chamada de descida no terreo" severity failure;
@@ -411,7 +411,7 @@ begin
             reset_building;
             hall(12, HALL_UP);
             start <= '1';
-            -- idle -> scan -> eval -> assign; o pulso sai na próxima borda.
+            -- A FSM percorre st_idle, st_scan, st_eval e st_assign antes de emitir o pulso.
             step(3);
             if in_flight then
                 step;

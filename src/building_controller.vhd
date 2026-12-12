@@ -3,7 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.elevator_pkg.all;
 
--- [Integrante 4] Top-Level do sistema completo (3 elevadores + escalonador global)
+-- Integra os três controladores locais e o escalonador global.
 entity building_controller is
     port (
         clk               : in  std_logic;
@@ -11,20 +11,20 @@ entity building_controller is
         start             : in  std_logic;
         done              : out std_logic;
 
-        -- Controle de manutencao por elevador
+        -- Manutenção por cabine.
         out_of_service    : in  std_logic_vector(0 to NUM_ELEVATORS - 1);
 
-        -- Chamadas externas (hall)
+        -- Chamadas externas dos andares.
         ext_call_floor    : in  floor_raw_t;
         ext_call_dir      : in  direction_t;
         ext_call_valid    : in  std_logic;
 
-        -- Chamadas internas (cabine de cada elevador)
+        -- Pedidos internos das cabines.
         local_req_floor   : in  floor_raw_t;
         local_req_elev    : in  elev_id_t;
         local_req_valid   : in  std_logic;
 
-        -- Saidas de observabilidade do sistema
+        -- Saídas de acompanhamento do sistema.
         elev_floor        : out floor_array_t;
         elev_dir          : out dir_array_t;
         elev_state        : out state_array_t;
@@ -50,12 +50,11 @@ architecture structural of building_controller is
     signal s_elev_err_vec      : std_logic_vector(0 to NUM_ELEVATORS - 1);
     signal s_sched_err         : std_logic;
 begin
-    -- Demux simples para chamada interna da cabine
+    -- O identificador da cabine determina qual controlador recebe local_req_valid.
     gen_local_valid : for i in 0 to NUM_ELEVATORS - 1 generate
         s_local_valid_vec(i) <= local_req_valid when (local_req_elev = i) else '0';
     end generate gen_local_valid;
 
-    -- Instanciacao dos 3 elevadores (E0, E1, E2)
     gen_elevators : for i in 0 to NUM_ELEVATORS - 1 generate
         u_elev : entity work.elevator_controller
             port map (
@@ -78,7 +77,6 @@ begin
             );
     end generate gen_elevators;
 
-    -- Instanciacao do escalonador global
     u_scheduler : entity work.global_scheduler
         port map (
             clk               => clk,

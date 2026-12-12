@@ -11,7 +11,7 @@ entity elevator_control_unit is
         start            : in  std_logic;
         out_of_service   : in  std_logic;
 
-        -- Status vindos da PO (elevator_datapath)
+        -- Sinais de condição da PO.
         current_floor    : in  floor_valid_t;
         current_dir      : in  direction_t;
         has_req_here     : in  std_logic;
@@ -19,7 +19,7 @@ entity elevator_control_unit is
         has_req_below    : in  std_logic;
         door_timer_done  : in  std_logic;
 
-        -- Comandos para a PO
+        -- Comandos para a PO.
         cmd_inc_floor    : out std_logic;
         cmd_dec_floor    : out std_logic;
         cmd_set_dir      : out direction_t;
@@ -28,7 +28,7 @@ entity elevator_control_unit is
         cmd_door_cnt_rst : out std_logic;
         cmd_door_cnt_en  : out std_logic;
 
-        -- Status externo para o escalonador e top-level
+        -- Estado da cabine e confirmação de atendimento.
         fsm_state        : out elevator_state_t;
         service_done     : out std_logic;
         serviced_floor   : out floor_valid_t;
@@ -42,10 +42,10 @@ architecture rtl of elevator_control_unit is
     signal s_next_state : elevator_state_t;
     signal s_op_en      : std_logic;
 begin
-    -- so manda comando com reset = '0', out_of_service = '0' e start = '1'
+    -- Inibe comandos e confirmações durante reset, manutenção ou desabilitação por start.
     s_op_en <= '1' when (reset = '0' and out_of_service = '0' and start = '1') else '0';
 
-    -- Registrador de estado
+    -- Registrador de estado com reset síncrono.
     p_state_reg : process (clk)
     begin
         if rising_edge(clk) then
@@ -57,7 +57,7 @@ begin
         end if;
     end process p_state_reg;
 
-    -- Proximo estado
+    -- Prioridade da FSM: reset, manutenção, desabilitação por start e operação normal.
     p_next_state : process (s_state, reset, out_of_service, start, current_dir,
                             has_req_here, has_req_above, has_req_below,
                             door_timer_done)
@@ -73,7 +73,7 @@ begin
         else
             case s_state is
                 when ST_IDLE =>
-                    -- com pedido acima e abaixo, sobe primeiro
+                    -- Em repouso, atende primeiro o andar atual e depois pedidos acima.
                     if has_req_here = '1' then
                         s_next_state <= ST_DOOR_OPENING;
                     elsif has_req_above = '1' then
@@ -117,9 +117,9 @@ begin
                     end if;
 
                 when ST_DOOR_CLOSING =>
-                    -- segue no sentido em que chegou, so inverte sem pedido a frente
+                    -- Reabre se houver pedido no andar. Ao sair, mantém o sentido se houver pedido adiante.
                     if has_req_here = '1' then
-                        s_next_state <= ST_DOOR_OPENING; -- reabre
+                        s_next_state <= ST_DOOR_OPENING;
                     elsif current_dir = DIR_DOWN and has_req_below = '1' then
                         s_next_state <= ST_MOVING_DOWN;
                     elsif current_dir /= DIR_DOWN and has_req_above = '1' then
@@ -141,7 +141,7 @@ begin
         end if;
     end process p_next_state;
 
-    -- Comandos para a PO
+    -- Decodificação dos comandos da PO.
     p_outputs : process (s_state, s_op_en, current_dir, has_req_here,
                          has_req_above, has_req_below, door_timer_done)
     begin
@@ -169,7 +169,7 @@ begin
                     end if;
 
                 when ST_MOVING_UP =>
-                    -- nao anda no ciclo em que chega no andar
+                    -- Ao detectar um pedido no andar atual, prepara a parada sem avançar mais um andar.
                     if has_req_here = '0' then
                         cmd_load_dir <= '1';
                         if has_req_above = '1' then
@@ -237,7 +237,7 @@ begin
     end process p_outputs;
 
     fsm_state      <= s_state;
-    -- serviced_* so vale quando service_done = '1'
+    -- serviced_floor e serviced_dir são válidos quando service_done está ativo.
     serviced_floor <= current_floor;
     serviced_dir   <= current_dir;
 end architecture rtl;

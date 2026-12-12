@@ -4,9 +4,8 @@ use ieee.numeric_std.all;
 use std.textio.all;
 use work.elevator_pkg.all;
 
--- [Integrante 2] Testbench do controlador local (elevator_controller = PO + PC)
--- Cenarios 1, 2, 3, 4 e parte local do 10, verificados so pelas portas do DUT
--- Execucao: ghdl -r --std=08 tb_elevator_controller --wave=sim/waveforms/tb_elevator_controller.ghw
+-- [Integrante 2] Bancada do controlador local, com PO e PC integradas.
+-- Verifica os cenários 1 a 4 e a parte local do cenário 10 pelas portas do controlador.
 entity tb_elevator_controller is
 end entity tb_elevator_controller;
 
@@ -14,9 +13,9 @@ architecture sim of tb_elevator_controller is
     subtype cycles_t is natural range 0 to 100000;
 
     constant C_CLK_PERIOD : time     := 10 ns;
-    constant C_TIMEOUT    : cycles_t := 2000; -- espera maxima por um atendimento
-    constant C_DOOR_MAX   : cycles_t := 1000; -- tempo maximo de porta aberta
-    constant C_STABLE     : cycles_t := 10;   -- ciclos para confirmar que ficou parado
+    constant C_TIMEOUT    : cycles_t := 2000; -- Limite de espera por atendimento.
+    constant C_DOOR_MAX   : cycles_t := 1000; -- Limite de espera pelo fechamento da porta.
+    constant C_STABLE     : cycles_t := 10;   -- Ciclos de observação para confirmar que a cabine ficou parada.
 
     signal clk               : std_logic     := '0';
     signal reset             : std_logic     := '0';
@@ -24,7 +23,7 @@ architecture sim of tb_elevator_controller is
     signal out_of_service    : std_logic     := '0';
     signal local_req_floor   : floor_raw_t   := 0;
     signal local_req_valid   : std_logic     := '0';
-    -- entradas do escalonador ficam inativas: so pedidos locais neste teste
+    -- As entradas do escalonador ficam inativas nesta bancada de pedidos locais.
     signal ext_assign_floor  : floor_valid_t := 0;
     signal ext_assign_dir    : direction_t   := DIR_IDLE;
     signal ext_assign_valid  : std_logic     := '0';
@@ -37,7 +36,7 @@ architecture sim of tb_elevator_controller is
     signal invalid_floor_err : std_logic;
 
     signal sim_done    : boolean  := false;
-    signal err_allowed : boolean  := false; -- invalid_floor_err so pode subir no cenario 10b
+    signal err_allowed : boolean  := false; -- Permite invalid_floor_err somente no cenário 10b.
     signal mon_errors  : cycles_t := 0;
 begin
     clk <= not clk after C_CLK_PERIOD / 2 when not sim_done else '0';
@@ -62,7 +61,7 @@ begin
             invalid_floor_err => invalid_floor_err
         );
 
-    -- Regras que valem em todo ciclo, em qualquer cenario
+    -- Verificações realizadas a cada ciclo em todos os cenários.
     p_monitor : process
         variable v_prev_floor : floor_valid_t    := 0;
         variable v_prev_state : elevator_state_t := ST_IDLE;
@@ -78,7 +77,7 @@ begin
     begin
         wait until falling_edge(clk);
         if reset = '0' then
-            -- andar anda no maximo 1 por ciclo e so em ST_MOVING_*
+            -- A posição varia no máximo um andar por ciclo, apenas em movimento.
             mon_check(abs (current_floor - v_prev_floor) <= 1,
                       "andar pulou de " & integer'image(v_prev_floor) & " para " &
                       integer'image(current_floor));
@@ -127,12 +126,12 @@ begin
 
     p_stim : process
         variable v_err     : cycles_t      := 0;
-        variable v_abort   : boolean       := false; -- para o cenario depois de um timeout
-        variable v_steps   : cycles_t      := 0;     -- trocas de andar no ultimo wait_service
-        variable v_door    : cycles_t      := 0;     -- ciclos de porta aberta no ultimo atendimento
+        variable v_abort   : boolean       := false; -- Interrompe o cenário após atingir o limite de espera.
+        variable v_steps   : cycles_t      := 0;     -- Mudanças de andar durante a espera pelo atendimento.
+        variable v_door    : cycles_t      := 0;     -- Ciclos de porta aberta no último atendimento.
         variable v_min_flr : floor_valid_t := 0;
         variable v_max_flr : floor_valid_t := 0;
-        variable v_path    : line;                   -- andares visitados no ultimo wait_service
+        variable v_path    : line;                   -- Andares visitados durante a espera pelo atendimento.
         variable v_err_ini : cycles_t      := 0;
         variable v_mon_ini : cycles_t      := 0;
         variable v_total   : cycles_t      := 0;
@@ -145,7 +144,7 @@ begin
             end if;
         end procedure;
 
-        -- entradas mudam e sao lidas na borda de descida
+        -- A bancada usa a borda de descida para aplicar entradas e observar saídas.
         procedure tick (n : cycles_t := 1) is
         begin
             for i in 1 to n loop
@@ -153,7 +152,7 @@ begin
             end loop;
         end procedure;
 
-        -- reset sincrono ativo em '1' por 3 ciclos; sai com start = '0'
+        -- Mantém o reset síncrono em '1' por três ciclos e libera com start em '0'.
         procedure do_reset is
         begin
             start           <= '0';
@@ -185,7 +184,7 @@ begin
             tick;
         end procedure;
 
-        -- pedido local de 1 ciclo, registrado pela PO na proxima borda de subida
+        -- O pedido dura um ciclo e é amostrado pela PO na próxima borda de subida.
         procedure send_local_req (flr : floor_raw_t) is
         begin
             local_req_floor <= flr;
@@ -194,8 +193,7 @@ begin
             local_req_valid <= '0';
         end procedure;
 
-        -- andar invalido: aceita invalid_floor_err combinacional (mesmo ciclo)
-        -- ou registrado (ciclo seguinte)
+        -- Verifica invalid_floor_err antes e depois da borda de amostragem do pedido.
         procedure send_invalid_req (flr : floor_raw_t; tag : string) is
             variable v_seen : boolean := false;
         begin
@@ -216,7 +214,7 @@ begin
             check(v_seen, tag & ": invalid_floor_err nao subiu para o pedido " & integer'image(flr));
         end procedure;
 
-        -- parado em ST_IDLE, o elevador tem que partir no ciclo seguinte ao pedido
+        -- Verifica se a cabine em ST_IDLE parte no ciclo seguinte ao pedido.
         procedure expect_departure (st : elevator_state_t; tag : string) is
         begin
             if v_abort then
@@ -237,8 +235,8 @@ begin
             v_max_flr := current_floor;
         end procedure;
 
-        -- espera o proximo service_done e confere andar e direcao atendidos
-        -- mono = DIR_UP: andar nao pode descer; DIR_DOWN: nao pode subir; DIR_IDLE: livre
+        -- Aguarda service_done e confere o andar e o sentido do atendimento.
+        -- mono restringe o movimento ao sentido DIR_UP ou DIR_DOWN. DIR_IDLE aceita ambos.
         procedure wait_service (flr  : floor_valid_t; dir : direction_t;
                                 mono : direction_t; tag : string) is
             variable v_prev : floor_valid_t;
@@ -284,8 +282,8 @@ begin
             v_abort := true;
         end procedure;
 
-        -- a partir do ciclo de service_done:
-        -- ST_DOOR_OPENING (1 ciclo) -> ST_DOOR_OPEN -> ST_DOOR_CLOSING (1 ciclo)
+        -- A partir de service_done, verifica um ciclo em ST_DOOR_OPENING,
+        -- a permanência em ST_DOOR_OPEN e um ciclo em ST_DOOR_CLOSING.
         procedure check_door_cycle (flr : floor_valid_t; tag : string) is
         begin
             if v_abort then
@@ -312,7 +310,7 @@ begin
             check(fsm_state /= ST_DOOR_CLOSING, tag & ": ST_DOOR_CLOSING durou mais de 1 ciclo");
         end procedure;
 
-        -- parado em ST_IDLE no andar flr, com DIR_IDLE e sem atendimento, por n ciclos
+        -- Verifica que a cabine permanece no andar flr, em ST_IDLE e com DIR_IDLE, por n ciclos.
         procedure expect_idle (flr : floor_valid_t; n : cycles_t; tag : string) is
         begin
             if v_abort then
@@ -356,7 +354,7 @@ begin
         check(current_dir = DIR_IDLE, "C1: current_dir /= DIR_IDLE apos reset");
         check(service_done = '0', "C1: service_done ativo apos reset");
         check(invalid_floor_err = '0', "C1: invalid_floor_err ativo apos reset");
-        -- com start = '1' um pedido pendente tiraria a FSM de ST_IDLE
+        -- Com start em '1', um pedido pendente tiraria a FSM de ST_IDLE.
         start <= '1';
         expect_idle(0, C_STABLE, "C1: sem pedidos pendentes e com a porta fechada");
         end_scenario("Cenario 1");

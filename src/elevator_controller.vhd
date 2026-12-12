@@ -3,7 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.elevator_pkg.all;
 
--- [Integrante 2] Top-level de um elevador individual (instancia PO + PC)
+-- Controlador individual que integra a PO e a PC da cabine.
 entity elevator_controller is
     port (
         clk               : in  std_logic;
@@ -11,16 +11,16 @@ entity elevator_controller is
         start             : in  std_logic;
         out_of_service    : in  std_logic;
 
-        -- Chamadas locais da cabine
+        -- Pedidos locais da cabine.
         local_req_floor   : in  floor_raw_t;
         local_req_valid   : in  std_logic;
 
-        -- Atribuicao vinda do global_scheduler
+        -- Atribuição do escalonador global.
         ext_assign_floor  : in  floor_valid_t;
         ext_assign_dir    : in  direction_t;
         ext_assign_valid  : in  std_logic;
 
-        -- Feedback para o global_scheduler e observabilidade
+        -- Estado da cabine e confirmação de atendimento para o escalonador.
         current_floor     : out floor_valid_t;
         current_dir       : out direction_t;
         fsm_state         : out elevator_state_t;
@@ -48,8 +48,8 @@ architecture structural of elevator_controller is
     signal s_cmd_door_cnt_rst : std_logic;
     signal s_cmd_door_cnt_en  : std_logic;
 begin
-    -- O escalonador já é dono da atribuição em trânsito. Se a porta está
-    -- confirmando esse andar nesta borda, o escalonador a baixa agora.
+    -- Uma atribuição recebida na borda de confirmação do mesmo andar já conta como
+    -- atendida no escalonador. O controlador bloqueia seu registro na PO.
     s_ext_assign_valid <= '0' when s_cmd_clear_floor = '1'
                                   and ext_assign_floor = s_current_floor
                           else ext_assign_valid;

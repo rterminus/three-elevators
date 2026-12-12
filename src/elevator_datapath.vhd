@@ -9,14 +9,14 @@ entity elevator_datapath is
         clk               : in  std_logic;
         reset             : in  std_logic;
 
-        -- Entradas de pedidos (internos e atribuidos pelo escalonador)
+        -- Pedidos locais e atribuições do escalonador.
         local_req_floor   : in  floor_raw_t;
         local_req_valid   : in  std_logic;
         ext_assign_floor  : in  floor_valid_t;
         ext_assign_dir    : in  direction_t;
         ext_assign_valid  : in  std_logic;
 
-        -- Sinais de controle vindos da PC (elevator_control_unit)
+        -- Comandos da PC.
         cmd_inc_floor     : in  std_logic;
         cmd_dec_floor     : in  std_logic;
         cmd_set_dir       : in  direction_t;
@@ -25,7 +25,7 @@ entity elevator_datapath is
         cmd_door_cnt_rst  : in  std_logic;
         cmd_door_cnt_en   : in  std_logic;
 
-        -- Sinais de status para a PC e para o escalonador global
+        -- Sinais de condição para a PC e saídas de acompanhamento.
         current_floor     : out floor_valid_t;
         current_dir       : out direction_t;
         has_req_here      : out std_logic;
@@ -34,7 +34,7 @@ entity elevator_datapath is
         door_timer_done   : out std_logic;
         invalid_floor_err : out std_logic;
 
-        -- Na borda de entrada em manutenção, descarta só atribuições externas.
+        -- Enquanto a manutenção estiver ativa, cada borda limpa os pedidos externos.
         out_of_service    : in  std_logic := '0'
     );
 end entity elevator_datapath;
@@ -78,8 +78,7 @@ begin
                     r_local_req(r_floor) <= '0';
                 end if;
 
-                -- As inclusões vêm depois da limpeza para preservar pedidos novos
-                -- que cheguem ao mesmo andar na mesma borda.
+                -- No mesmo andar e na mesma borda, um novo pedido prevalece sobre a limpeza.
                 r_invalid_err <= '0';
                 if local_req_valid = '1' then
                     if is_valid_floor(local_req_floor) then
@@ -89,8 +88,7 @@ begin
                     end if;
                 end if;
 
-                -- A manutenção prevalece sobre a limpeza por andar e sobre
-                -- atribuições em trânsito. Os pedidos locais ficam preservados.
+                -- Durante a manutenção, a PO ignora atribuições externas e preserva os pedidos locais.
                 if out_of_service = '1' then
                     r_ext_up_req   <= (others => '0');
                     r_ext_down_req <= (others => '0');
@@ -118,7 +116,7 @@ begin
         end if;
     end process p_registers;
 
-    -- Cada comparação usa um índice fixo dentro dos limites do prédio.
+    -- A varredura combina os três vetores sem consultar índices fora do prédio.
     s_requests <= r_local_req or r_ext_up_req or r_ext_down_req;
 
     gen_compare_requests : for floor in MIN_FLOOR to MAX_FLOOR generate

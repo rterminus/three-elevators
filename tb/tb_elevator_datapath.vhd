@@ -60,8 +60,7 @@ begin
         );
 
     p_test : process
-        -- Dirige todas as entradas a cada ciclo. Os valores padrão desativam
-        -- os comandos e permitem combinar estímulos com argumentos nomeados.
+        -- Os valores padrão desativam os comandos. Argumentos nomeados combinam estímulos.
         procedure tick (
             rst : std_logic := '0';
             inc : std_logic := '0';
@@ -190,8 +189,7 @@ begin
         move_to(3);
         check_requests('1', '0', '1');
 
-        -- As saídas agregam os três vetores. Pedidos isolados permitem
-        -- verificar a aceitação de cada entrada externa pelas portas públicas.
+        -- As saídas agregam os três vetores. Pedidos isolados verificam cada entrada externa.
         report "Cenário 07 - Pedidos externos e locais simultâneos";
         tick(rst => '1');
         tick(ext_floor => 1, ext_dir => DIR_UP, ext_valid => '1',
@@ -290,8 +288,8 @@ begin
             end if;
         end loop;
 
-        -- A porta pública permite observar a manutenção de done além do
-        -- limite. O valor interno do contador não é diretamente observável.
+        -- O teste observa door_timer_done após o limite pelas portas públicas.
+        -- O valor interno do contador não é observável por essas portas.
         for extra in 1 to DOOR_OPEN_TIME + 1 loop
             tick(timer_en => '1');
             assert door_timer_done = '1' report "Fim de tempo não foi mantido" severity failure;

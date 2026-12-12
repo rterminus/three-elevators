@@ -10,7 +10,7 @@ entity global_scheduler is
     start : in    std_logic;
 
     ext_call_floor : in    floor_raw_t;
-    ext_call_dir   : in    direction_t; -- DIR_UP / DIR_DOWN
+    ext_call_dir   : in    direction_t; -- Sentidos válidos para chamadas externas.
     ext_call_valid : in    std_logic;
 
     elev_floor : in    floor_array_t;
@@ -30,20 +30,19 @@ entity global_scheduler is
     invalid_call_err : out   std_logic;
     done             : out   std_logic;
 
-    -- Raw maintenance input blocks dispatch before the local FSM changes state.
+    -- A manutenção exclui a cabine antes que a FSM local mude de estado.
     out_of_service   : in    std_logic_vector(0 to NUM_ELEVATORS - 1) := (others => '0')
   );
 end entity global_scheduler;
 
 architecture rtl of global_scheduler is
 
-  -- internal constants
+  -- Constantes do escalonador.
   constant max_age       : natural := 255;
-  constant age_threshold : natural := 32;  -- anti-starvation threshold
+  constant age_threshold : natural := 32;  -- Limiar de idade em varreduras.
   constant priority_stride : natural := MAX_FLOOR + 1;
-  constant cost_inf        : natural := 3 * priority_stride; -- unavailable elevator
+  constant cost_inf        : natural := 3 * priority_stride; -- Custo reservado a cabines indisponíveis.
 
-  -- defined range subtypes
   subtype age_t is integer range 0 to max_age;
 
   subtype cost_t is integer range 0 to cost_inf;
@@ -54,7 +53,7 @@ architecture rtl of global_scheduler is
 
   type elev_req_array_t is array(0 to NUM_ELEVATORS - 1) of request_vector_t;
 
-  -- PC FSM states
+  -- Estados da FSM global.
   type sched_state_t is (
     st_idle,
     st_scan,
@@ -62,7 +61,7 @@ architecture rtl of global_scheduler is
     st_assign
   );
 
-  -- PO signals: lifecycle states
+  -- PO: pendências, atribuições e propriedade por cabine.
   signal r_pend_up          : request_vector_t;
   signal r_pend_down        : request_vector_t;
   signal r_assign_up        : request_vector_t;
@@ -70,31 +69,27 @@ architecture rtl of global_scheduler is
   signal r_elev_assign_up   : elev_req_array_t;
   signal r_elev_assign_down : elev_req_array_t;
 
-  -- anti-starvation counters
+  -- Idade das chamadas pendentes sem atribuição.
   signal r_age_up   : age_array_t;
   signal r_age_down : age_array_t;
 
-  -- candidate selections
   signal w_sel_found : std_logic;
   signal w_sel_floor : floor_valid_t;
   signal w_sel_dir   : direction_t;
 
-  -- candidate locking registers
   signal r_cand_floor : floor_valid_t;
   signal r_cand_dir   : direction_t;
 
-  -- cost calc
   signal w_cost         : cost_array_t;
   signal w_best_elev    : integer range 0 to NUM_ELEVATORS - 1;
   signal w_has_eligible : std_logic;
 
-  -- output registers
   signal r_assign_floor : floor_array_t;
   signal r_assign_dir   : dir_array_t;
   signal r_assign_valid : std_logic_vector(0 to NUM_ELEVATORS - 1);
   signal r_invalid_err  : std_logic;
 
-  -- status and control signals: PO <-> PC
+  -- Comandos da PC e sinais de condição da PO.
   signal r_state, w_next_state : sched_state_t;
   signal st_has_unassigned     : std_logic;
   signal st_all_clear          : std_logic;
@@ -105,7 +100,7 @@ architecture rtl of global_scheduler is
 
 begin
 
-  -- PO: request lifecycle and age counters
+  -- PO: registra chamadas, atribuições, confirmações e idade. O reset é assíncrono.
   p_po_requests : process (clk, reset) is
 
     variable v_pend_up          : request_vector_t;
@@ -137,8 +132,7 @@ begin
       v_elev_assign_down := r_elev_assign_down;
       r_invalid_err      <= '0';
 
-      -- clear serviced calls owned by elevator e at serviced floor
-      -- (clears both UP and DOWN independently if e owned opposite calls at the same floor)
+      -- A confirmação baixa cada sentido que pertence à cabine no andar atendido.
       for e in 0 to NUM_ELEVATORS - 1 loop
 
         if (elev_service_done(e) = '1' and out_of_service(e) = '0') then
@@ -159,8 +153,8 @@ begin
 
       end loop;
 
-      -- Release ownership on the same edge that clears the cabin's external
-      -- requests. The pending bits survive and can be dispatched again.
+      -- Na mesma borda em que a PO local limpa as atribuições externas,
+      -- o escalonador libera a propriedade e mantém as chamadas pendentes.
       for e in 0 to NUM_ELEVATORS - 1 loop
 
         if (out_of_service(e) = '1' or elev_state(e) = ST_OUT_OF_SERVICE) then
@@ -181,7 +175,7 @@ begin
 
       end loop;
 
-      -- register new hall call
+      -- Valida o andar e o sentido antes de registrar a chamada.
       if (ext_call_valid = '1') then
         if (is_valid_floor(ext_call_floor) and
             not ((ext_call_floor = MIN_FLOOR) and (ext_call_dir = DIR_DOWN)) and
@@ -197,7 +191,7 @@ begin
         end if;
       end if;
 
-      -- lock assigned call to prevent duplicate dispatch and record owner elevator
+      -- Registra a cabine proprietária para impedir nova atribuição da mesma chamada.
       if ((cmd_commit_assign = '1') and (w_has_eligible = '1')) then
         if (r_cand_dir = DIR_UP) then
           v_assign_up(r_cand_floor)                   := '1';
@@ -210,7 +204,7 @@ begin
         end if;
       end if;
 
-      -- increment anti-starvation counters under PC command
+      -- A idade avança por varredura sob comando da PC.
       if (cmd_inc_age = '1') then
 
         for f in MIN_FLOOR to MAX_FLOOR loop
@@ -241,7 +235,7 @@ begin
 
   end process p_po_requests;
 
-  -- PO: candidate call selector (prioritizes aged calls >= age_threshold)
+  -- PO: seleciona a chamada a despachar.
   p_po_select_call : process (r_pend_up, r_pend_down, r_assign_up, r_assign_down, r_age_up, r_age_down) is
 
     variable v_found : std_logic;
@@ -254,7 +248,7 @@ begin
     v_floor := 0;
     v_dir   := DIR_IDLE;
 
-    -- pass 1: aged unassigned calls (anti-starvation)
+    -- Primeira varredura: chamadas sem atribuição que atingiram o limiar de idade.
     for f in MIN_FLOOR to MAX_FLOOR loop
 
       if ((v_found = '0') and (r_pend_up(f) = '1') and (r_assign_up(f) = '0') and (r_age_up(f) >= age_threshold)) then
@@ -269,7 +263,7 @@ begin
 
     end loop;
 
-    -- pass 2: lowest-floor unassigned call
+    -- Sem chamada envelhecida, seleciona o menor andar pendente sem atribuição.
     if (v_found = '0') then
 
       for f in MIN_FLOOR to MAX_FLOOR loop
@@ -295,7 +289,7 @@ begin
 
   end process p_po_select_call;
 
-  -- PO: candidate latch register
+  -- PO: fixa a candidata durante a avaliação e o despacho.
   p_po_cand_reg : process (clk, reset) is
   begin
 
@@ -311,7 +305,7 @@ begin
 
   end process p_po_cand_reg;
 
-  -- PO: cost evaluation and comparator (OOS block + E0 < E1 < E2 tie-break)
+  -- PO: calcula C = 33p + d, em que p é o nível de prioridade e d é a distância.
   p_po_cost_eval : process (elev_floor, elev_state, out_of_service,
                             r_cand_floor, r_cand_dir) is
 
@@ -332,16 +326,16 @@ begin
       if (out_of_service(e) = '1' or elev_state(e) = ST_OUT_OF_SERVICE) then
         v_cost_tmp := cost_inf;
       else
-        -- Equivalent to absolute distance, with nonnegative subtraction.
+        -- Calcula a distância com uma subtração de resultado não negativo.
         if (elev_floor(e) >= r_cand_floor) then
           v_dist := elev_floor(e) - r_cand_floor;
         else
           v_dist := r_cand_floor - elev_floor(e);
         end if;
 
-        -- The door states are stationary, even if elev_dir retains the
-        -- previous travel direction. Like ST_IDLE, they have priority only
-        -- when already at the call floor.
+        -- Nível 0: cabine ociosa ou em estado de porta no andar da chamada.
+        -- Nível 1: cabine em movimento no sentido da chamada que ainda não passou do andar.
+        -- Nível 2: demais cabines disponíveis.
         if (v_dist = 0 and
             (elev_state(e) = ST_IDLE or elev_state(e) = ST_DOOR_OPENING or
              elev_state(e) = ST_DOOR_OPEN or elev_state(e) = ST_DOOR_CLOSING)) then
@@ -358,7 +352,7 @@ begin
 
       w_cost(e) <= v_cost_tmp;
 
-      -- strict '<' preserves E0 < E1 < E2 priority on ties
+      -- A comparação estrita mantém a cabine de menor índice em caso de empate.
       if (v_cost_tmp < v_best_cost) then
         v_best_cost := v_cost_tmp;
         v_best_id   := e;
@@ -372,7 +366,7 @@ begin
 
   end process p_po_cost_eval;
 
-  -- PO: assignment output registers
+  -- PO: registra as saídas do despacho.
   p_po_outputs : process (clk, reset) is
   begin
 
@@ -381,7 +375,7 @@ begin
       r_assign_dir   <= (others => DIR_IDLE);
       r_assign_valid <= (others => '0');
     elsif rising_edge(clk) then
-      r_assign_valid <= (others => '0'); -- 1-cycle pulse
+      r_assign_valid <= (others => '0'); -- O pulso de atribuição dura um ciclo.
       if ((cmd_commit_assign = '1') and (w_has_eligible = '1')) then
         r_assign_floor(w_best_elev) <= r_cand_floor;
         r_assign_dir(w_best_elev)   <= r_cand_dir;
@@ -391,7 +385,7 @@ begin
 
   end process p_po_outputs;
 
-  -- PC: FSM state register
+  -- PC: registrador de estado com reset assíncrono.
   p_pc_state_reg : process (clk, reset) is
   begin
 
@@ -403,7 +397,7 @@ begin
 
   end process p_pc_state_reg;
 
-  -- PC: FSM next-state and control outputs
+  -- PC: start habilita a saída de st_idle. Um despacho iniciado segue até st_assign.
   p_pc_next_state : process (r_state, start, st_has_unassigned) is
   begin
 
@@ -439,7 +433,6 @@ begin
 
   end process p_pc_next_state;
 
-  -- output port mapping
   assign_floor     <= r_assign_floor;
   assign_dir       <= r_assign_dir;
   assign_valid     <= r_assign_valid;
