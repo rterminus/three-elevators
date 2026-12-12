@@ -1,4 +1,4 @@
-"""Exporta formas de onda GHW pelo GTKWave para o artigo."""
+"""Reproduz capturas PNG históricas de ondas GHW pelo GTKWave."""
 
 import argparse
 from decimal import Decimal

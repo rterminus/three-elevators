@@ -1,4 +1,7 @@
-"""Gera imagens SVG e PNG de formas de onda para o global_scheduler a partir de um VCD do GHDL."""
+"""Reproduz recortes históricos do escalonador a partir de VCD.
+
+As janelas e anotações correspondem à rodada antiga da bancada unitária.
+"""
 
 import argparse
 import os

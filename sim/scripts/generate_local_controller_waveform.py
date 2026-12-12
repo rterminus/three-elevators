@@ -10,7 +10,7 @@ em curvas, e <saída>.png.
 
 Uso, a partir da raiz do repositório:
 
-    python3 scripts/waveforms/generate_local_controller_waveform.py \
+    python3 sim/scripts/generate_local_controller_waveform.py \
         --ghw sim/waveforms/tb_elevator_controller.ghw \
         --output sim/waveforms/images/controlador_local_c02
 """

@@ -1,4 +1,4 @@
-"""Render selected GHDL VCD signals as PNG figures for the report."""
+"""Gera prévias PNG de cenários integrados a partir de um VCD do GHDL."""
 
 import argparse
 from collections import defaultdict
@@ -8,7 +8,7 @@ import re
 from PIL import Image, ImageDraw, ImageFont
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TB = "tb_building_controller"
 DUT = f"{TB}.dut"
 CABINS = tuple(f"{DUT}.gen_elevators({index}).u_elev" for index in range(3))
